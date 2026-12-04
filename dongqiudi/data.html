@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<!-- 学号：24002120405  姓名：spx   时间：2026-12 -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>数据 - 懂球帝</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="dqd-app spx-24002120405">
+    <div id="top-bar"></div>
+
+    <header class="page-head">
+      <h1 class="page-title">数据</h1>
+      <a class="page-head-right" href="match.html">比赛 &gt;</a>
+    </header>
+
+    <div class="tab-bar" id="league-tabs">
+      <span class="tab-item active" data-league="中超">中超</span>
+      <span class="tab-item" data-league="英超">英超</span>
+    </div>
+
+    <section class="data-card">
+      <div class="data-card-head">
+        <h2 class="data-card-title" id="standing-title">中超积分榜</h2>
+        <span class="section-more">2026 赛季</span>
+      </div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>排名</th>
+            <th>球队</th>
+            <th>场</th>
+            <th>胜</th>
+            <th>平</th>
+            <th>负</th>
+            <th>积分</th>
+          </tr>
+        </thead>
+        <tbody id="standing-body"></tbody>
+      </table>
+    </section>
+
+    <section class="data-card">
+      <div class="data-card-head">
+        <h2 class="data-card-title" id="scorer-title">中超射手榜</h2>
+        <span class="section-more">进球</span>
+      </div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>排名</th>
+            <th>球员</th>
+            <th>球队</th>
+            <th>进球</th>
+          </tr>
+        </thead>
+        <tbody id="scorer-body"></tbody>
+      </table>
+    </section>
+
+    <div id="bottom-nav"></div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    DQD.init("data");
+
+    function renderStanding(league, rows) {
+      var list = rows.slice();
+      list.sort(function (a, b) {
+        return b.points - a.points || (b.goalsFor - b.goalsAgainst) - (a.goalsFor - a.goalsAgainst);
+      });
+      document.getElementById("standing-title").textContent = league + "积分榜";
+      document.getElementById("standing-body").innerHTML = list.map(function (row, index) {
+        var t = DQD.team(row.teamId);
+        var rankCls = index === 0 ? ' class="rank-up"' : "";
+        return (
+          "<tr>" +
+          "<td><span" + rankCls + ">" + (index + 1) + "</span></td>" +
+          '<td><a class="data-team" href="team.html?id=' + t.id + '">' +
+          DQD.logoHtml(t) + "<span>" + DQD.escapeHtml(t.name) + "</span></a></td>" +
+          "<td>" + row.played + "</td>" +
+          "<td>" + row.win + "</td>" +
+          "<td>" + row.draw + "</td>" +
+          "<td>" + row.loss + "</td>" +
+          '<td class="data-points">' + row.points + "</td>" +
+          "</tr>"
+        );
+      }).join("");
+    }
+
+    function renderScorer(league, rows) {
+      var list = rows.slice();
+      list.sort(function (a, b) { return b.goals - a.goals; });
+      document.getElementById("scorer-title").textContent = league + "射手榜";
+      document.getElementById("scorer-body").innerHTML = list.map(function (row, index) {
+        var t = DQD.team(row.teamId);
+        return (
+          "<tr>" +
+          "<td>" + (index + 1) + "</td>" +
+          "<td>" + DQD.escapeHtml(row.name) + "</td>" +
+          '<td><a class="data-team" href="team.html?id=' + t.id + '">' +
+          DQD.logoHtml(t) + "<span>" + DQD.escapeHtml(t.name) + "</span></a></td>" +
+          '<td class="data-points">' + row.goals + "</td>" +
+          "</tr>"
+        );
+      }).join("");
+    }
+
+    var currentLeague = "中超";
+    var requestToken = 0;
+
+    /* 数据驱动：优先 GET api/standings.php，失败回退本地数据 */
+    function renderAll(league) {
+      currentLeague = league;
+      var token = ++requestToken;
+      renderStanding(league, DQD.data.standings[league] || []);
+      renderScorer(league, DQD.data.scorers[league] || []);
+
+      DQD.loadStandings(league).then(function (res) {
+        if (token !== requestToken || !res) return;
+        renderStanding(league, res.standings || []);
+        renderScorer(league, res.scorers || []);
+      });
+    }
+
+    document.getElementById("league-tabs").addEventListener("click", function (e) {
+      var tab = e.target.closest(".tab-item");
+      if (!tab) return;
+      var items = this.querySelectorAll(".tab-item");
+      for (var i = 0; i < items.length; i++) items[i].classList.remove("active");
+      tab.classList.add("active");
+      renderAll(tab.getAttribute("data-league"));
+    });
+
+    renderAll("中超");
+  </script>
+</body>
+</html>

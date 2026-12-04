@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<!-- 学号：24002120405  姓名：spx   时间：2026-12 -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>资讯详情 - 懂球帝</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="dqd-app spx-24002120405">
+    <div id="top-bar"></div>
+
+    <header class="page-head">
+      <a class="page-back" href="javascript:history.back()" aria-label="返回">&#8249;</a>
+      <h1 class="page-title">资讯详情</h1>
+      <a class="page-head-right" href="news.html">更多</a>
+    </header>
+
+    <article class="article" id="article">
+      <div class="empty">加载中...</div>
+    </article>
+
+    <div id="bottom-nav"></div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    DQD.init("news");
+
+    /* ---------- AI 智能摘要：真实调用 Pollinations 大模型 ---------- */
+    var currentNews = null;
+
+    function aiBuildPrompt(title, content) {
+      return "你是一名专业足球编辑，请用 2～3 句话概括下面这篇足球资讯，要求客观、简洁，" +
+        "突出关键比分、胜负关系与赛事影响，不要添加标题：\n标题：" + title + "\n正文：" + content;
+    }
+
+    function aiRenderSuccess(box, btn, text) {
+      box.className = "ai-summary-box";
+      box.innerHTML = '<div class="ai-summary-label">AI 摘要</div><p>' +
+        DQD.escapeHtml(text).replace(/\n/g, "<br>") + "</p>";
+      btn.disabled = false;
+      btn.textContent = "重新生成";
+    }
+
+    function aiRenderError(box, btn, msg) {
+      box.className = "ai-summary-box ai-summary-error";
+      box.innerHTML = '<div class="ai-summary-label">AI 摘要</div><p>' + DQD.escapeHtml(msg) + "</p>";
+      btn.disabled = false;
+      btn.textContent = "AI 智能摘要";
+    }
+
+    /* 代理不可用（纯静态服务器）时，浏览器直连 Pollinations 兜底，保证可演示 */
+    function aiDirectSummarize(prompt, onOk, onErr) {
+      fetch("https://text.pollinations.ai/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: [{ role: "user", content: prompt }], model: "openai" })
+      }).then(function (r) { return r.text(); })
+        .then(function (t) {
+          if (t && t.trim()) { onOk(t.trim()); } else { onErr("AI 未返回有效摘要"); }
+        })
+        .catch(function () { onErr("AI 服务暂不可用，请稍后重试"); });
+    }
+
+    function aiSummarize() {
+      if (!currentNews) return;
+      var btn = document.getElementById("aiSummaryBtn");
+      var box = document.getElementById("aiSummaryBox");
+      if (!btn || !box || btn.disabled) return;
+
+      btn.disabled = true;
+      btn.textContent = "AI 生成中...";
+      box.hidden = false;
+      box.className = "ai-summary-box ai-summary-loading";
+      box.innerHTML = '<span class="ai-summary-dot"></span> 正在调用 AI 生成摘要，请稍候...';
+
+      var title = currentNews.title || "";
+      var content = Array.isArray(currentNews.content)
+        ? currentNews.content.join("\n") : (currentNews.content || "");
+      if (content.length > 4000) content = content.slice(0, 4000) + "……";
+      var prompt = aiBuildPrompt(title, content);
+
+      function onOk(text) { aiRenderSuccess(box, btn, text); }
+      function onErr(msg) { aiRenderError(box, btn, msg); }
+
+      fetch("api/spx_llm.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title: title, content: content })
+      }).then(function (r) { return r.json(); })
+        .then(function (res) {
+          if (res && res.code === 0 && res.data && res.data.summary) {
+            onOk(res.data.summary);
+          } else {
+            aiDirectSummarize(prompt, onOk, onErr);
+          }
+        })
+        .catch(function () {
+          aiDirectSummarize(prompt, onOk, onErr);
+        });
+    }
+
+    /* 事件委托：renderArticle 会重写 innerHTML，委托在 #article 上保证按钮始终可用 */
+    document.getElementById("article").addEventListener("click", function (e) {
+      if (e.target && e.target.id === "aiSummaryBtn") {
+        aiSummarize();
+      }
+    });
+
+    function renderArticle(n) {
+      currentNews = n;
+      document.title = n.title + " - 懂球帝";
+      var cover = n.cover
+        ? '<img class="article-cover" src="' + n.cover + '" alt="' + DQD.escapeHtml(n.title) + '">'
+        : "";
+      var tags = (n.tags || []).map(function (tag) {
+        return '<span class="article-tag"># ' + DQD.escapeHtml(tag) + "</span>";
+      }).join("");
+      var related = DQD.data.news
+        .filter(function (item) { return item.id !== n.id; })
+        .slice(0, 3)
+        .map(function (item) {
+          return (
+            '<a class="news-item" href="news-detail.html?id=' + item.id + '">' +
+            '  <div class="news-left">' +
+            '    <p class="news-title">' + DQD.escapeHtml(item.title) + "</p>" +
+            '    <div class="news-meta"><span class="news-tag"># ' +
+            DQD.escapeHtml(item.category) + "</span></div>" +
+            "  </div>" +
+            '  <img class="news-thumb" src="' + item.cover + '" alt="' + DQD.escapeHtml(item.title) + '">' +
+            "</a>"
+          );
+        }).join("");
+
+      document.getElementById("article").innerHTML =
+        '<div class="article-head">' +
+        '  <h2 class="article-title">' + DQD.escapeHtml(n.title) + "</h2>" +
+        '  <div class="article-meta">' +
+        "    <span>" + DQD.escapeHtml(n.category) + "</span>" +
+        "    <span>" + DQD.escapeHtml(n.time) + "</span>" +
+        "    <span>阅读 " + DQD.formatViews(n.views) + "</span>" +
+        "  </div>" +
+        "</div>" +
+        cover +
+        '<div class="ai-bar"><button type="button" class="ai-summary-btn" id="aiSummaryBtn">AI 智能摘要</button></div>' +
+        '<div class="ai-summary-box" id="aiSummaryBox" hidden></div>' +
+        '<div class="article-body">' +
+        n.content.map(function (p) { return "<p>" + DQD.escapeHtml(p) + "</p>"; }).join("") +
+        "</div>" +
+        '<div class="article-tags">' + tags + "</div>" +
+        '<div class="related-title">相关阅读</div>' +
+        '<div class="list-block">' + related + "</div>";
+    }
+
+    var id = Number(DQD.qs("id")) || 1;
+    DQD.apiGet("news_detail.php", { id: id })
+      .then(function (data) {
+        if (!data || !data.id) throw new Error("empty");
+        renderArticle(data);
+      })
+      .catch(function () {
+        renderArticle(DQD.news(id) || DQD.data.news[0]);
+      });
+  </script>
+</body>
+</html>

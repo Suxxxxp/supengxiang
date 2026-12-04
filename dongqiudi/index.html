@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<!--
+  《高级网页设计I》网页元素设计 项目作业
+  学号：24002120405    姓名：spx    时间：2026-12
+  页面：首页（资讯聚合）
+  网页元素：① 顶部搜索栏  ② 比分榜  ③ 比赛动态卡片
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="懂球帝移动端首页，聚合足球资讯、实时比分与比赛动态">
+  <title>懂球帝 - 足球资讯与比分</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="dqd-app spx-24002120405">
+    <div id="top-bar"></div>
+
+    <!-- ============ 网页元素1：搜索栏 ============ -->
+    <section class="search-wrap">
+      <a class="search-bar" href="news.html">
+        <span class="search-icon">&#128269;</span>
+        <span class="search-placeholder">懂球帝抽象馆</span>
+      </a>
+    </section>
+
+    <!-- ============ 大图轮播（自动播放，可点击圆点/左右滑动） ============ -->
+    <section class="banner" id="banner">
+      <div class="banner-track" id="banner-track">
+        <a class="banner-slide" href="news-detail.html?id=5">
+          <img class="banner-img" src="图片素材/海报-中超争冠.jpg" alt="中超争冠海报">
+          <span class="banner-mask"></span>
+          <span class="banner-title">中超争冠进入白热化，海港手握赛点</span>
+        </a>
+        <a class="banner-slide" href="news-detail.html?id=3">
+          <img class="banner-img" src="图片素材/海报-英超夜战.jpg" alt="英超夜战海报">
+          <span class="banner-mask"></span>
+          <span class="banner-title">英超第7轮：利兹联 vs 曼联焦点战</span>
+        </a>
+        <a class="banner-slide" href="news-detail.html?id=1">
+          <img class="banner-img" src="图片素材/武汉.jpg" alt="三镇1-3申花">
+          <span class="banner-mask"></span>
+          <span class="banner-title">三镇1-3申花保级希望渺茫，阿苏埃、路易斯破门</span>
+        </a>
+        <a class="banner-slide" href="news-detail.html?id=2">
+          <img class="banner-img" src="图片素材/海港.jpg" alt="成都0-3海港">
+          <span class="banner-mask"></span>
+          <span class="banner-title">下场天王山！成都0-3海港，武磊破门</span>
+        </a>
+        <a class="banner-slide" href="news-detail.html?id=4">
+          <img class="banner-img" src="图片素材/曼联进球.jpg" alt="弗格森爵士">
+          <span class="banner-mask"></span>
+          <span class="banner-title">镜头给到看台上的弗格森爵士，老爵爷神情专注</span>
+        </a>
+      </div>
+      <div class="banner-dots" id="banner-dots">
+        <button class="banner-dot banner-dot-active" type="button" aria-label="第1张海报"></button>
+        <button class="banner-dot" type="button" aria-label="第2张海报"></button>
+        <button class="banner-dot" type="button" aria-label="第3张海报"></button>
+        <button class="banner-dot" type="button" aria-label="第4张海报"></button>
+        <button class="banner-dot" type="button" aria-label="第5张海报"></button>
+      </div>
+    </section>
+
+    <!-- ============ 网页元素2：比分榜 ============ -->
+    <section class="score-board" id="score-board"></section>
+
+    <!-- ============ 要闻列表 ============ -->
+    <div class="section-head">
+      <h2 class="section-title">头条要闻</h2>
+      <a class="section-more" href="news.html">更多 &gt;</a>
+    </div>
+    <section class="list-block" id="news-list">
+      <div class="empty">加载中...</div>
+    </section>
+
+    <!-- ============ 网页元素3：比赛动态卡片 ============ -->
+    <section class="match-live">
+      <div class="match-live-head">
+        <h3 class="match-live-title">利兹联 vs 曼联 比赛动态</h3>
+        <a class="match-live-close" href="match.html">&times;</a>
+      </div>
+      <div class="match-live-cards">
+        <article class="live-card">
+          <div class="live-card-pic">
+            <img src="图片素材/博格巴射门.jpg" alt="曼联换人">
+            <span class="live-card-badge">GIF</span>
+          </div>
+          <p class="live-card-text">曼联换人调整，利马被马拉维拉换下</p>
+        </article>
+        <article class="live-card">
+          <div class="live-card-pic">
+            <img src="图片素材/博格巴射门.jpg" alt="博格巴尔射门">
+            <span class="live-card-badge">GIF</span>
+          </div>
+          <p class="live-card-text">博格巴尔右脚低射，皮球被拉姆斯没收</p>
+        </article>
+        <article class="live-card">
+          <div class="live-card-pic">
+            <img src="图片素材/曼联进球.jpg" alt="镜头给到">
+            <span class="live-card-badge">GIF</span>
+          </div>
+          <p class="live-card-text">镜头给到看台上的弗格森爵士</p>
+        </article>
+      </div>
+    </section>
+
+    <div id="bottom-nav"></div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    DQD.init("index");
+
+    /* ----- 大图轮播：自动播放 + 圆点切换 + 触摸滑动 ----- */
+    (function () {
+      var banner = document.getElementById("banner");
+      var track = document.getElementById("banner-track");
+      var dots = document.querySelectorAll("#banner-dots .banner-dot");
+      var total = dots.length;
+      var current = 0;
+      var timer = null;
+      var startX = 0;
+      var suppressClick = false;
+
+      if (!banner || !track || !total) return;
+
+      function go(index) {
+        current = (index + total) % total;
+        track.style.transform = "translateX(-" + current * 100 + "%)";
+        for (var i = 0; i < total; i++) {
+          dots[i].className = "banner-dot" + (i === current ? " banner-dot-active" : "");
+        }
+      }
+
+      function stop() {
+        if (timer) {
+          clearInterval(timer);
+          timer = null;
+        }
+      }
+
+      function play() {
+        stop();
+        timer = setInterval(function () { go(current + 1); }, 4000);
+      }
+
+      for (var i = 0; i < total; i++) {
+        dots[i].addEventListener("click", function () {
+          go(Number(this.getAttribute("data-index")) || 0);
+          play();
+        });
+        dots[i].setAttribute("data-index", i);
+      }
+
+      banner.addEventListener("mouseenter", stop);
+      banner.addEventListener("mouseleave", play);
+
+      banner.addEventListener("touchstart", function (e) {
+        startX = e.touches[0].clientX;
+        suppressClick = false;
+        stop();
+      }, { passive: true });
+
+      banner.addEventListener("touchend", function (e) {
+        var dx = e.changedTouches[0].clientX - startX;
+        if (Math.abs(dx) > 40) {
+          suppressClick = true;
+          go(dx < 0 ? current + 1 : current - 1);
+        }
+        play();
+      });
+
+      banner.addEventListener("click", function (e) {
+        if (suppressClick) {
+          e.preventDefault();
+          suppressClick = false;
+        }
+      });
+
+      document.addEventListener("visibilitychange", function () {
+        if (document.hidden) stop();
+        else play();
+      });
+
+      var reduceMotion = window.matchMedia &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!reduceMotion) play();
+    })();
+
+    /* ----- 比分榜：一场已结束 + 一场进行中 ----- */
+    var finished = DQD.match(1);
+    var live = DQD.match(2);
+
+    function scoreCol(m) {
+      var home = DQD.team(m.homeId);
+      var away = DQD.team(m.awayId);
+      var liveCls = m.status === "live" ? " score-state-live" : "";
+      var numCls = m.status === "live" ? " score-num score-num-live" : " score-num";
+      return (
+        '<div class="score-col">' +
+        '  <div class="score-col-head">' +
+        '    <span class="score-league">' + m.league + " " + m.round + "</span>" +
+        '    <span class="score-state' + liveCls + '">' +
+        (m.status === "live" ? m.minute : "已结束") + "</span>" +
+        "  </div>" +
+        '  <div class="score-row">' +
+        DQD.logoHtml(home, "score-logo") +
+        '    <span class="score-team">' + DQD.escapeHtml(home.name) + "</span>" +
+        '    <span class="' + numCls + '">' + m.homeScore + "</span>" +
+        "  </div>" +
+        '  <div class="score-row">' +
+        DQD.logoHtml(away, "score-logo") +
+        '    <span class="score-team">' + DQD.escapeHtml(away.name) + "</span>" +
+        '    <span class="' + numCls + '">' + m.awayScore + "</span>" +
+        "  </div>" +
+        "</div>"
+      );
+    }
+    document.getElementById("score-board").innerHTML = scoreCol(finished) + scoreCol(live);
+
+    /* ----- 要闻列表：接口优先，本地数据兜底 ----- */
+    function newsItem(n) {
+      return (
+        '<a class="news-item" href="news-detail.html?id=' + n.id + '">' +
+        '  <div class="news-left">' +
+        '    <p class="news-title">' + DQD.escapeHtml(n.title) + "</p>" +
+        '    <div class="news-meta">' +
+        (n.isTop ? '<span class="news-top">置顶</span>' : "") +
+        '      <span class="news-hot">🔥 ' + DQD.formatViews(n.views) + "</span>" +
+        '      <span class="news-tag"># ' + DQD.escapeHtml(n.category) + "</span>" +
+        "    </div>" +
+        "  </div>" +
+        '  <img class="news-thumb" src="' + n.cover + '" alt="' + DQD.escapeHtml(n.title) + '">' +
+        "</a>"
+      );
+    }
+
+    DQD.loadNews({ limit: 3 }).then(function (list) {
+      document.getElementById("news-list").innerHTML = list.slice(0, 3).map(newsItem).join("");
+    });
+  </script>
+</body>
+</html>

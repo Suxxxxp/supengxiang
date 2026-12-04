@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<!-- 学号：24002120405  姓名：spx   时间：2026-12 -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>比赛 - 懂球帝</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="dqd-app spx-24002120405">
+    <div id="top-bar"></div>
+
+    <header class="page-head">
+      <h1 class="page-title">比赛</h1>
+      <a class="page-head-right" href="data.html">积分榜 &gt;</a>
+    </header>
+
+    <div class="tab-bar" id="match-tabs">
+      <span class="tab-item active" data-filter="all">全部</span>
+      <span class="tab-item" data-filter="live">进行中</span>
+      <span class="tab-item" data-filter="finished">已结束</span>
+      <span class="tab-item" data-filter="upcoming">未开始</span>
+    </div>
+
+    <div id="match-list"></div>
+
+    <div id="bottom-nav"></div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    DQD.init("match");
+
+    var STATUS_TEXT = { live: "进行中", finished: "已结束", upcoming: "未开始" };
+    var allMatches = DQD.data.matches.slice();
+    var currentFilter = "all";
+
+    function renderRow(m) {
+      var home = DQD.team(m.homeId);
+      var away = DQD.team(m.awayId);
+      var score;
+      if (m.status === "upcoming") {
+        score = '<span class="match-score"><span class="match-score-time">' +
+          m.date + " " + m.time.slice(11) + "</span></span>";
+      } else {
+        score = '<span class="match-score' + (m.status === "live" ? " match-score-live" : "") + '">' +
+          m.homeScore + " - " + m.awayScore +
+          (m.status === "live" ? "<small>" + m.minute + "</small>" : "") +
+          "</span>";
+      }
+      return (
+        '<div class="match-row">' +
+        '  <a class="match-team" href="team.html?id=' + home.id + '">' +
+        DQD.logoHtml(home) + "<span>" + DQD.escapeHtml(home.name) + "</span>" +
+        "  </a>" +
+        score +
+        '  <a class="match-team match-team-away" href="team.html?id=' + away.id + '">' +
+        DQD.logoHtml(away) + "<span>" + DQD.escapeHtml(away.name) + "</span>" +
+        "  </a>" +
+        "</div>"
+      );
+    }
+
+    function renderList(filter) {
+      var list = allMatches;
+      if (filter !== "all") {
+        list = list.filter(function (m) { return m.status === filter; });
+      }
+      if (!list.length) {
+        document.getElementById("match-list").innerHTML =
+          '<div class="empty"><span class="empty-icon">⚽</span>暂无相关比赛</div>';
+        return;
+      }
+      var groups = [];
+      var index = {};
+      list.forEach(function (m) {
+        var key = m.league + "|" + m.round + "|" + m.status;
+        if (!(key in index)) {
+          index[key] = groups.length;
+          groups.push({ league: m.league, round: m.round, status: m.status, matches: [] });
+        }
+        groups[index[key]].matches.push(m);
+      });
+
+      var html = groups.map(function (group) {
+        return '<section class="match-group">' +
+          '  <div class="match-group-head">' +
+          '    <span>' + group.league + " " + group.round + "</span>" +
+          '    <span' + (group.status === "live" ? ' class="match-group-live"' : "") + ">" +
+          STATUS_TEXT[group.status] + "</span>" +
+          "  </div>" + group.matches.map(renderRow).join("") + "</section>";
+      }).join("");
+      document.getElementById("match-list").innerHTML = html;
+    }
+
+    document.getElementById("match-tabs").addEventListener("click", function (e) {
+      var tab = e.target.closest(".tab-item");
+      if (!tab) return;
+      var items = this.querySelectorAll(".tab-item");
+      for (var i = 0; i < items.length; i++) items[i].classList.remove("active");
+      tab.classList.add("active");
+      currentFilter = tab.getAttribute("data-filter");
+      renderList(currentFilter);
+    });
+
+    renderList("all");
+
+    /* 接口优先：GET api/matches.php，失败时保留本地数据 */
+    DQD.loadMatches("all").then(function (list) {
+      allMatches = list;
+      renderList(currentFilter);
+    });
+  </script>
+</body>
+</html>

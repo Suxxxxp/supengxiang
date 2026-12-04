@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<!-- 学号：24002120405  姓名：spx   时间：2026-12 -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>球队详情 - 懂球帝</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="dqd-app spx-24002120405">
+    <div id="top-bar"></div>
+
+    <header class="page-head">
+      <a class="page-back" href="javascript:history.back()" aria-label="返回">&#8249;</a>
+      <h1 class="page-title">球队</h1>
+      <a class="page-head-right" href="data.html">积分榜</a>
+    </header>
+
+    <div id="team-content">
+      <div class="empty">加载中...</div>
+    </div>
+
+    <div id="bottom-nav"></div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    DQD.init("data");
+
+    function standingOf(teamId) {
+      var leagues = DQD.data.standings;
+      for (var league in leagues) {
+        var rows = leagues[league];
+        for (var i = 0; i < rows.length; i++) {
+          if (rows[i].teamId === teamId) {
+            return { league: league, rank: i + 1, row: rows[i] };
+          }
+        }
+      }
+      return null;
+    }
+
+    function renderMatch(m) {
+      var home = DQD.team(m.homeId);
+      var away = DQD.team(m.awayId);
+      var score = m.status === "upcoming"
+        ? '<span class="match-score"><span class="match-score-time">' + m.date + " " + m.time.slice(11) + "</span></span>"
+        : '<span class="match-score' + (m.status === "live" ? " match-score-live" : "") + '">' +
+          m.homeScore + " - " + m.awayScore + "</span>";
+      return '<div class="match-row">' +
+        '  <span class="match-team">' + DQD.logoHtml(home) + "<span>" + DQD.escapeHtml(home.name) + "</span></span>" +
+        score +
+        '  <span class="match-team match-team-away">' + DQD.logoHtml(away) + "<span>" + DQD.escapeHtml(away.name) + "</span></span>" +
+        "</div>";
+    }
+
+    function renderTeam(t) {
+      var stat = standingOf(t.id);
+      var played = stat ? stat.row.played : 0;
+      var points = stat ? stat.row.points : 0;
+      var rank = stat ? stat.rank : "-";
+      var logo = t.logo
+        ? '<img class="team-hero-logo" src="' + t.logo + '" alt="' + DQD.escapeHtml(t.name) + '">'
+        : '<span class="team-hero-logo">' + DQD.escapeHtml(t.name.charAt(0)) + "</span>";
+
+      var matches = DQD.data.matches.filter(function (m) {
+        return m.homeId === t.id || m.awayId === t.id;
+      });
+      var newsList = DQD.data.news.filter(function (n) {
+        return n.title.indexOf(t.name) !== -1 || (n.tags || []).join("").indexOf(t.name) !== -1;
+      }).slice(0, 3);
+
+      document.title = t.name + " - 懂球帝";
+      document.getElementById("team-content").innerHTML =
+        '<section class="team-hero">' + logo +
+        '  <h2 class="team-hero-name">' + DQD.escapeHtml(t.name) + "</h2>" +
+        '  <p class="team-hero-en">' + DQD.escapeHtml(t.enName) + "</p>" +
+        '  <div class="team-hero-stats">' +
+        '    <div class="team-hero-stat"><strong>' + rank + "</strong><span>联赛排名</span></div>" +
+        '    <div class="team-hero-stat"><strong>' + played + "</strong><span>已赛</span></div>" +
+        '    <div class="team-hero-stat"><strong>' + points + "</strong><span>积分</span></div>" +
+        "  </div>" +
+        "</section>" +
+        '<section class="team-info">' +
+        '  <div class="team-info-row"><span class="team-info-label">所属联赛</span><span>' + DQD.escapeHtml(t.league) + "</span></div>" +
+        '  <div class="team-info-row"><span class="team-info-label">主教练</span><span>' + DQD.escapeHtml(t.coach) + "</span></div>" +
+        '  <div class="team-info-row"><span class="team-info-label">主场</span><span>' + DQD.escapeHtml(t.stadium) + "</span></div>" +
+        '  <div class="team-info-row"><span class="team-info-label">成立时间</span><span>' + DQD.escapeHtml(t.founded) + " 年</span></div>" +
+        "</section>" +
+        '<section class="team-intro">' + DQD.escapeHtml(t.intro) + "</section>" +
+        '<div class="section-head"><h2 class="section-title">近期赛程</h2>' +
+        '<a class="section-more" href="match.html">全部 &gt;</a></div>' +
+        '<section class="match-group">' +
+        (matches.length ? matches.map(renderMatch).join("") : '<div class="empty">暂无比赛</div>') +
+        "</section>" +
+        '<div class="section-head"><h2 class="section-title">相关资讯</h2>' +
+        '<a class="section-more" href="news.html">更多 &gt;</a></div>' +
+        '<section class="list-block">' +
+        (newsList.length ? newsList.map(function (n) {
+          return '<a class="news-item" href="news-detail.html?id=' + n.id + '">' +
+            '  <div class="news-left"><p class="news-title">' + DQD.escapeHtml(n.title) + "</p>" +
+            '  <div class="news-meta"><span class="news-tag"># ' + DQD.escapeHtml(n.category) + "</span></div></div>" +
+            '  <img class="news-thumb" src="' + n.cover + '" alt="' + DQD.escapeHtml(n.title) + '"></a>';
+        }).join("") : '<div class="empty">暂无相关资讯</div>') +
+        "</section>";
+    }
+
+    var id = Number(DQD.qs("id")) || 1;
+    DQD.apiGet("team_detail.php", { id: id })
+      .then(function (data) {
+        if (!data || !data.id) throw new Error("empty");
+        renderTeam(data);
+      })
+      .catch(function () {
+        renderTeam(DQD.team(id));
+      });
+  </script>
+</body>
+</html>

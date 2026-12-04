@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<!-- 学号：24002120405  姓名：spx   时间：2026-12 -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>我的 - 懂球帝</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="dqd-app spx-24002120405">
+    <div id="top-bar"></div>
+
+    <header class="page-head">
+      <h1 class="page-title">我的</h1>
+      <a class="page-head-right" href="login.html" id="auth-link">登录 / 注册</a>
+    </header>
+
+    <section class="profile-head">
+      <img class="profile-avatar" id="profile-avatar" src="图片素材/头像.jpg" alt="用户头像">
+      <div>
+        <p class="profile-name" id="profile-name">spx</p>
+        <p class="profile-desc" id="profile-desc">懂球帝 · 资深球迷</p>
+      </div>
+    </section>
+
+    <section class="profile-stats">
+      <div class="profile-stat">
+        <strong id="stat-predict">0</strong>
+        <span>我的预测</span>
+      </div>
+      <div class="profile-stat">
+        <strong id="stat-hit">0</strong>
+        <span>命中场次</span>
+      </div>
+      <div class="profile-stat">
+        <strong id="stat-points">0</strong>
+        <span>我的积分</span>
+      </div>
+    </section>
+
+    <section class="profile-menu">
+      <a class="profile-menu-item" href="predict.html">
+        <span class="profile-menu-icon">🎯</span>我的预测
+        <span class="profile-menu-arrow">&#8250;</span>
+      </a>
+      <a class="profile-menu-item" href="team.html?id=4">
+        <span class="profile-menu-icon">🛡️</span>关注的球队
+        <span class="profile-menu-arrow">&#8250;</span>
+      </a>
+      <a class="profile-menu-item" href="news.html">
+        <span class="profile-menu-icon">📰</span>我的收藏
+        <span class="profile-menu-arrow">&#8250;</span>
+      </a>
+      <a class="profile-menu-item" href="data.html">
+        <span class="profile-menu-icon">📊</span>数据偏好
+        <span class="profile-menu-arrow">&#8250;</span>
+      </a>
+      <a class="profile-menu-item" href="javascript:void(0)" id="about-item">
+        <span class="profile-menu-icon">ℹ️</span>关于项目
+        <span class="profile-menu-arrow">&#8250;</span>
+      </a>
+    </section>
+
+    <div style="padding: 6px 14px 20px;">
+      <button class="btn-ghost" id="logout-btn" type="button">退出登录</button>
+    </div>
+
+    <div id="bottom-nav"></div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    DQD.init("profile");
+
+    function renderProfile() {
+      var user = DQD.getUser() || DQD.data.user;
+      var logged = DQD.isLogged();
+      var predictions = DQD.getPredictions();
+      var hits = predictions.filter(function (item) { return item.result === "命中"; }).length;
+
+      document.getElementById("profile-avatar").src = logged
+        ? (user.avatar || "图片素材/头像.jpg")
+        : "图片素材/头像.jpg";
+      document.getElementById("profile-name").textContent = logged
+        ? (user.nickname || user.username)
+        : "未登录";
+      document.getElementById("profile-desc").textContent = logged
+        ? "懂球帝 · LV" + (user.level || 1) + " 资深球迷"
+        : "登录后可同步预测记录与个人数据";
+      document.getElementById("auth-link").textContent = logged ? "切换账号" : "登录 / 注册";
+      document.getElementById("stat-predict").textContent = predictions.length;
+      document.getElementById("stat-hit").textContent = hits;
+      document.getElementById("stat-points").textContent = hits * 100 + 120;
+
+      var logoutBtn = document.getElementById("logout-btn");
+      if (logged) {
+        logoutBtn.textContent = "退出登录";
+        logoutBtn.style.display = "flex";
+      } else {
+        logoutBtn.textContent = "去登录";
+      }
+    }
+
+    document.getElementById("logout-btn").addEventListener("click", function () {
+      if (DQD.isLogged()) {
+        DQD.logout();
+        DQD.toast("已退出登录");
+        renderProfile();
+      } else {
+        location.href = "login.html";
+      }
+    });
+
+    document.getElementById("about-item").addEventListener("click", function () {
+      DQD.toast("懂球帝移动端网站 · 学号 24002120405 · spx");
+    });
+
+    renderProfile();
+  </script>
+</body>
+</html>

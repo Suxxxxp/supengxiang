@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<!-- 学号：24002120405  姓名：spx   时间：2026-12 -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>预测 - 懂球帝</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="dqd-app spx-24002120405">
+    <div id="top-bar"></div>
+
+    <header class="page-head">
+      <h1 class="page-title">比分预测</h1>
+      <a class="page-head-right" href="match.html">赛程 &gt;</a>
+    </header>
+
+    <section class="predict-hero">
+      <h2>猜比分，赢积分</h2>
+      <p>预测正确即可获得 100 积分，连续命中还有额外奖励</p>
+    </section>
+
+    <section class="predict-form">
+      <label class="form-label" for="match-select">选择比赛</label>
+      <select class="predict-select" id="match-select"></select>
+
+      <div class="predict-match">
+        <div class="predict-team" id="home-team"></div>
+        <div class="predict-score-input">
+          <input class="score-input" id="home-score" type="number" min="0" max="20" placeholder="0" inputmode="numeric">
+          <span class="predict-vs">:</span>
+          <input class="score-input" id="away-score" type="number" min="0" max="20" placeholder="0" inputmode="numeric">
+        </div>
+        <div class="predict-team" id="away-team"></div>
+      </div>
+
+      <button class="btn-primary" id="submit-predict" type="button">提交预测</button>
+    </section>
+
+    <!-- Canvas 赛前胜率动画图 -->
+    <section class="chart-card">
+      <div class="chart-head">
+        <h2 class="chart-title">赛前胜率预测</h2>
+        <span class="chart-sub" id="chart-sub">利兹联 vs 曼联</span>
+      </div>
+      <canvas class="win-canvas" id="win-canvas" height="190" aria-label="赛前胜率环形图"></canvas>
+      <div class="chart-legend">
+        <span class="chart-legend-item"><i class="chart-dot chart-dot-win"></i>主胜 <b id="legend-win">46%</b></span>
+        <span class="chart-legend-item"><i class="chart-dot chart-dot-draw"></i>平局 <b id="legend-draw">26%</b></span>
+        <span class="chart-legend-item"><i class="chart-dot chart-dot-lose"></i>客胜 <b id="legend-lose">28%</b></span>
+      </div>
+    </section>
+
+    <div class="section-head">
+      <h2 class="section-title">我的预测</h2>
+      <span class="section-more" id="predict-count"></span>
+    </div>
+    <section class="list-block" id="predict-list"></section>
+
+    <div class="section-head">
+      <h2 class="section-title">预测排行榜</h2>
+      <span class="section-more">本周</span>
+    </div>
+    <section class="list-block">
+      <div class="news-item">
+        <div class="news-left">
+          <p class="news-title">1. 红魔老球迷</p>
+          <div class="news-meta"><span class="news-tag">连续命中 6 场</span></div>
+        </div>
+        <span class="data-points">680 分</span>
+      </div>
+      <div class="news-item">
+        <div class="news-left">
+          <p class="news-title">2. spx</p>
+          <div class="news-meta"><span class="news-tag">连续命中 4 场</span></div>
+        </div>
+        <span class="data-points">520 分</span>
+      </div>
+      <div class="news-item">
+        <div class="news-left">
+          <p class="news-title">3. 海港拥趸</p>
+          <div class="news-meta"><span class="news-tag">连续命中 3 场</span></div>
+        </div>
+        <span class="data-points">460 分</span>
+      </div>
+    </section>
+
+    <div id="bottom-nav"></div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    DQD.init("predict");
+
+    var select = document.getElementById("match-select");
+    var homeBox = document.getElementById("home-team");
+    var awayBox = document.getElementById("away-team");
+    var currentMatch = null;
+
+    function optionText(m) {
+      var home = DQD.team(m.homeId);
+      var away = DQD.team(m.awayId);
+      return home.name + " vs " + away.name + "（" + m.league + " " + m.round + "）";
+    }
+
+    DQD.data.matches.forEach(function (m) {
+      var option = document.createElement("option");
+      option.value = m.id;
+      option.textContent = optionText(m);
+      select.appendChild(option);
+    });
+
+    function renderTeams(id) {
+      var m = DQD.match(id);
+      if (!m) return;
+      currentMatch = m;
+      var home = DQD.team(m.homeId);
+      var away = DQD.team(m.awayId);
+      homeBox.innerHTML = DQD.logoHtml(home) + "<span>" + DQD.escapeHtml(home.name) + "</span>";
+      awayBox.innerHTML = DQD.logoHtml(away) + "<span>" + DQD.escapeHtml(away.name) + "</span>";
+      refreshChart(m);
+    }
+
+    select.addEventListener("change", function () {
+      renderTeams(select.value);
+    });
+
+    function resultClass(result) {
+      if (result === "命中") return "text-green";
+      return "";
+    }
+
+    function renderPredictions() {
+      var list = DQD.getPredictions();
+      document.getElementById("predict-count").textContent = "共 " + list.length + " 条";
+      if (!list.length) {
+        document.getElementById("predict-list").innerHTML =
+          '<div class="empty"><span class="empty-icon">🎯</span>还没有预测，快来猜一场吧</div>';
+        return;
+      }
+      document.getElementById("predict-list").innerHTML = list.map(function (item) {
+        var m = DQD.match(item.matchId);
+        var title = m
+          ? DQD.team(m.homeId).name + " vs " + DQD.team(m.awayId).name
+          : "比赛 #" + item.matchId;
+        return (
+          '<div class="news-item">' +
+          '  <div class="news-left">' +
+          '    <p class="news-title">' + DQD.escapeHtml(title) + "</p>" +
+          '    <div class="news-meta">' +
+          '      <span class="news-tag">' + DQD.escapeHtml(item.time) + "</span>" +
+          '      <span class="' + resultClass(item.result) + '">' + (item.result || "待开奖") + "</span>" +
+          "    </div>" +
+          "  </div>" +
+          '  <span class="data-points">' + item.homeScore + " : " + item.awayScore + "</span>" +
+          "</div>"
+        );
+      }).join("");
+    }
+
+    document.getElementById("submit-predict").addEventListener("click", function () {
+      if (!DQD.requireLogin("predict.html")) return;
+      var homeScore = document.getElementById("home-score").value;
+      var awayScore = document.getElementById("away-score").value;
+      if (homeScore === "" || awayScore === "") {
+        DQD.toast("请先填写双方比分");
+        return;
+      }
+      homeScore = Number(homeScore);
+      awayScore = Number(awayScore);
+      if (homeScore < 0 || awayScore < 0 || homeScore > 20 || awayScore > 20) {
+        DQD.toast("比分需在 0-20 之间");
+        return;
+      }
+      DQD.addPrediction({
+        matchId: currentMatch.id,
+        homeScore: homeScore,
+        awayScore: awayScore
+      });
+      document.getElementById("home-score").value = "";
+      document.getElementById("away-score").value = "";
+      renderPredictions();
+      DQD.toast("预测提交成功，比赛结束后开奖");
+    });
+
+    /* ---------- Canvas 赛前胜率环形图 ---------- */
+    var canvas = document.getElementById("win-canvas");
+    var ctx = canvas.getContext("2d");
+    var chartTarget = [46, 26, 28];
+    var chartFrame = null;
+
+    function calcProbs(m) {
+      var homeRank = DQD.team(m.homeId).rank || 5;
+      var awayRank = DQD.team(m.awayId).rank || 5;
+      var home = 50 + (awayRank - homeRank) * 4;
+      home = Math.max(30, Math.min(66, home));
+      var draw = 26;
+      var away = 100 - home - draw;
+      if (away < 18) {
+        away = 18;
+        home = 100 - draw - away;
+      }
+      return [home, draw, away];
+    }
+
+    function drawRing(values, subText) {
+      var dpr = window.devicePixelRatio || 1;
+      var rect = canvas.getBoundingClientRect();
+      var width = rect.width || 300;
+      var height = rect.height || 190;
+      if (canvas.width !== Math.round(width * dpr) || canvas.height !== Math.round(height * dpr)) {
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, width, height);
+
+      var cx = width / 2;
+      var cy = height / 2;
+      var radius = Math.min(width, height) / 2 - 16;
+      var colors = ["#3bb94c", "#ff8a00", "#b0b0b0"];
+      var total = values[0] + values[1] + values[2] || 1;
+      var start = -Math.PI / 2;
+
+      values.forEach(function (value, index) {
+        var angle = (value / total) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, start, start + angle);
+        ctx.strokeStyle = colors[index];
+        ctx.lineWidth = 18;
+        ctx.lineCap = "butt";
+        ctx.stroke();
+        start += angle;
+      });
+
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "#222222";
+      ctx.font = "bold 28px -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif";
+      ctx.fillText(Math.round(values[0]) + "%", cx, cy - 5);
+      ctx.fillStyle = "#888888";
+      ctx.font = "12px -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif";
+      ctx.fillText("主胜概率", cx, cy + 22);
+
+      if (subText) document.getElementById("chart-sub").textContent = subText;
+    }
+
+    function animateRing(target, subText) {
+      chartTarget = target;
+      if (chartFrame) cancelAnimationFrame(chartFrame);
+      var started = performance.now();
+      var from = [0, 0, 0];
+
+      function step(now) {
+        var t = Math.min((now - started) / 700, 1);
+        var ease = 1 - Math.pow(1 - t, 3);
+        var current = target.map(function (value, index) {
+          return from[index] + (value - from[index]) * ease;
+        });
+        drawRing(current, t === 1 ? subText : "");
+        if (t < 1) chartFrame = requestAnimationFrame(step);
+      }
+      chartFrame = requestAnimationFrame(step);
+
+      document.getElementById("legend-win").textContent = Math.round(target[0]) + "%";
+      document.getElementById("legend-draw").textContent = Math.round(target[1]) + "%";
+      document.getElementById("legend-lose").textContent = Math.round(target[2]) + "%";
+    }
+
+    function refreshChart(m) {
+      var probs = calcProbs(m);
+      var home = DQD.team(m.homeId).name;
+      var away = DQD.team(m.awayId).name;
+      animateRing(probs, home + " vs " + away);
+    }
+
+    window.addEventListener("resize", function () {
+      drawRing(chartTarget, "");
+    });
+
+    renderTeams(select.value);
+    renderPredictions();
+  </script>
+</body>
+</html>

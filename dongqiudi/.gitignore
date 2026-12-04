@@ -1,0 +1,8 @@
+node_modules/
+.env
+*.log
+.trae-html-share-packages/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
