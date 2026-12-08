@@ -3,14 +3,14 @@
    说明：前台优先读取 PHP 接口，接口不可用时使用本文件数据，
         保证直接双击打开 HTML 也能完整浏览。
    ========================================================== */
-window.DQD_DATA = {
+window.spx_DATA = {
   /* ---------- 球队 ---------- */
   teams: [
     {
       id: 1,
       name: "上海海港",
       enName: "Shanghai Port",
-      logo: "图片素材/海港队标.jpg",
+      logo: "images/海港队标.jpg",
       league: "中超",
       city: "上海",
       coach: "穆斯卡特",
@@ -24,7 +24,7 @@ window.DQD_DATA = {
       id: 2,
       name: "成都蓉城",
       enName: "Chengdu Rongcheng",
-      logo: "图片素材/成都队标.jpg",
+      logo: "images/成都队标.jpg",
       league: "中超",
       city: "成都",
       coach: "徐正源",
@@ -38,7 +38,7 @@ window.DQD_DATA = {
       id: 3,
       name: "利兹联",
       enName: "Leeds United",
-      logo: "图片素材/利兹联队标.jpg",
+      logo: "images/利兹联队标.jpg",
       league: "英超",
       city: "利兹",
       coach: "丹尼尔·法尔克",
@@ -52,7 +52,7 @@ window.DQD_DATA = {
       id: 4,
       name: "曼联",
       enName: "Manchester United",
-      logo: "图片素材/曼联队标.jpg",
+      logo: "images/曼联队标.jpg",
       league: "英超",
       city: "曼彻斯特",
       coach: "滕哈赫",
@@ -224,7 +224,7 @@ window.DQD_DATA = {
       id: 1,
       title: "三镇1-3申花保级希望渺茫，阿苏埃、路易斯破门",
       summary: "中超第28轮，武汉三镇主场1-3不敌上海申花，保级形势愈发严峻。",
-      cover: "图片素材/武汉.jpg",
+      cover: "images/csl-wuhan.jpg",
       category: "中超",
       tags: ["武汉三镇", "上海申花", "中超"],
       views: 18342,
@@ -241,7 +241,7 @@ window.DQD_DATA = {
       id: 2,
       title: "下场天王山！成都0-3海港继续推迟夺冠，武磊破门",
       summary: "中超第28轮焦点战，上海海港客场3-0击败成都蓉城，冠军悬念延续。",
-      cover: "图片素材/海港.jpg",
+      cover: "images/csl-haigang.jpg",
       category: "中超",
       tags: ["上海海港", "成都蓉城", "争冠"],
       views: 23981,
@@ -258,7 +258,7 @@ window.DQD_DATA = {
       id: 3,
       title: "曼联换人调整，利马被马拉维拉换下",
       summary: "英超第7轮，曼联客场挑战利兹联，下半场进行换人调整。",
-      cover: "图片素材/博格巴射门.jpg",
+      cover: "images/epl-action.jpg",
       category: "英超",
       tags: ["曼联", "利兹联", "英超"],
       views: 9862,
@@ -274,7 +274,7 @@ window.DQD_DATA = {
       id: 4,
       title: "镜头给到看台上的弗格森爵士，老爵爷神情专注",
       summary: "利兹联对阵曼联的比赛转播镜头给到看台上的弗格森爵士。",
-      cover: "图片素材/曼联进球.jpg",
+      cover: "images/epl-crowd.jpg",
       category: "英超",
       tags: ["曼联", "弗格森"],
       views: 7421,
@@ -290,7 +290,7 @@ window.DQD_DATA = {
       id: 5,
       title: "中超争冠形势解读：海港掌握主动，成都仅剩理论希望",
       summary: "随着第28轮战罢，中超争冠格局已经非常明朗。",
-      cover: "图片素材/预测.png",
+      cover: "images/预测.png",
       category: "深度",
       tags: ["中超", "争冠", "积分榜"],
       views: 12560,
@@ -306,7 +306,7 @@ window.DQD_DATA = {
       id: 6,
       title: "懂球帝赛后评分：武磊9.2分全场最高，奥斯卡8.9分",
       summary: "海港3-0击败成都的比赛中，武磊与奥斯卡分列评分前两位。",
-      cover: "图片素材/比赛.png",
+      cover: "images/比赛.png",
       category: "评分",
       tags: ["评分", "武磊", "上海海港"],
       views: 6634,
@@ -330,8 +330,8 @@ window.DQD_DATA = {
   user: {
     id: 1,
     username: "spx",
-    nickname: "spx",
-    avatar: "图片素材/头像.jpg",
+    nickname: "辽宁尼斯小田",
+    avatar: "images/头像.jpg",
     desc: "懂球帝 · 资深球迷",
     level: 8
   }

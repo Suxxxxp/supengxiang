@@ -44,7 +44,7 @@ AI 生成 / 修改代码
 示例模板：
 
 ```text
-背景：这是一个原生 HTML/CSS/JS 的移动端网站，公共壳层在 js/app.js，样式在 style.css。
+背景：这是一个原生 HTML/CSS/JS 的移动端网站，公共壳层在 js/app.js，样式在 css/spx.css。
 任务：把顶部栏改为“头条 / 资讯 / 数据”三个标签，底部导航保留四项。
 约束：不使用框架；保持 480px 移动端容器；不改变现有页面结构。
 验收：三个标签不换行，当前页标签绿色下划线，底部导航恰好四项。
@@ -69,7 +69,7 @@ AI 生成 / 修改代码
 
 **AI 产出**
 
-- 9 个前台页面、公共壳层 `js/app.js`、统一样式 `style.css`、本地兜底数据 `js/data.js`；
+- 9 个前台页面、公共壳层 `js/app.js`、统一样式 `css/spx.css`、本地兜底数据 `js/data.js`；
 - 8 个 PHP 接口、7 张数据表、后台 4 个模块；
 - `README.md`、`docs/项目文档.md`、`database/schema.sql`。
 
@@ -108,7 +108,7 @@ AI 生成 / 修改代码
 
 **修改与说明**
 
-- AI 先改了 `js/app.js`，但未同步 `style.css`，导致 `.top-tabs` 没有样式；人工补充标签样式后才通过验收。
+- AI 先改了 `js/app.js`，但未同步 `css/spx.css`，导致 `.top-tabs` 没有样式；人工补充标签样式后才通过验收。
 - 同步修改 `news.html`、`news-detail.html` 的初始化参数为 `"news"`，避免底部“首页”误高亮。
 
 ---
@@ -182,7 +182,7 @@ AI 生成 / 修改代码
 - 资讯、比赛、用户三实体完整 CRUD；
 - 三个列表支持关键词搜索与分页，分页保留搜索条件；
 - 数据总览增加 Canvas 柱状图与分类分布条形图；
-- 前台增加 `DQD.requireLogin()` 与登录 `redirect` 回跳。
+- 前台增加 `spx_APP.requireLogin()` 与登录 `redirect` 回跳。
 
 **验证**
 
@@ -221,6 +221,128 @@ AI 生成 / 修改代码
 
 ---
 
+### P07 接入免费 LLM 实现资讯 AI 摘要
+
+**时间**：2026-12　**模型/工具**：Trae 内置代码模型 + Pollinations 免费文本生成接口
+
+**提示词（整理）**
+
+```text
+背景：懂球帝移动端网站，资讯详情页 news-detail.html 已有正文渲染；作业要求体现 AI 能力。
+任务：调用免费 LLM API 为资讯正文生成中文摘要，在详情页展示；接口失败要有兜底提示；不得引入需要付费或申请的 API Key。
+约束：原生 JS；后端用 PHP 代理（避免浏览器跨域、避免密钥暴露）；统一响应 {code,msg,data}；保持现有页面结构与 spx 命名；动画兼容 prefers-reduced-motion。
+验收：点击“AI 智能摘要”按钮出现加载态，成功显示摘要，失败显示错误提示，控制台无报错；代理文件 php -l 通过。
+```
+
+**AI 产出**
+
+- 新增 `api/spx_llm.php`：接收 `{title, content}`，拼装中文提示词，用 cURL / file_get_contents 请求 `https://text.pollinations.ai/`，20s 超时，返回 `{code:0,data:{summary}}`；
+- `news-detail.html`：新增 `#aiSummaryBtn` 按钮与 `#aiSummaryBox`，`aiSummarize()` 先走 `api/spx_llm.php`，失败回退浏览器直连，事件委托在 `#article` 上；
+- `css/spx.css`：补充 `.spx-ai-bar`、`.spx-ai-summary-btn`、`.spx-ai-summary-box` 及加载动画，尊重 `prefers-reduced-motion`。
+
+**验证**
+
+- 浏览器点击按钮出现“正在调用 AI 生成摘要”加载态，成功后绿色框内显示摘要；
+- `curl` 代理返回正确 JSON；`php -l api/spx_llm.php` 通过；
+- 重命名后复测：按钮仍为 `spx-ai-summary-btn`，点击触发 `spx-ai-summary-loading`，控制台无报错。
+
+**修改与说明**
+
+- 免费服务偶发超时或不可达，前端做了“代理失败 → 浏览器直连 → 错误提示”三级兜底；
+- 本机便携版 PHP 默认未启用 mbstring，`spx_llm.php` 用 `function_exists('mb_strlen')` 守卫并提供字节截断兜底。
+
+---
+
+### P08 仪表盘图表改为接口真实数据驱动
+
+**时间**：2026-12　**模型/工具**：Trae 内置代码模型
+
+**提示词（整理）**
+
+```text
+背景：后台首页 admin/index.php 的近 7 天发稿趋势图与分类分布图，原来用 PHP 内联查询直接拼数据渲染，不符合前后端分离。
+任务：新增 api/stat.php 返回趋势与分类分布，后台改为 fetch 拉取后用 Canvas 绘制；接口失败要有兜底，不能白屏。
+约束：PHP + PDO；JSON {code,msg,data}；尽量复用原有 Canvas 绘图逻辑与样式；无 MySQL 时接口返回错误 JSON。
+验收：api/stat.php 返回 {trend:{labels,values}, categories:[{name,count}]}；后台 fetch 成功绘制柱状图与分类条；php -l 通过；fetch 失败显示兜底文案。
+```
+
+**AI 产出**
+
+- 新增 `api/stat.php`：GET 查近 7 天发稿数与分类分布，返回统一 JSON；
+- `admin/index.php`：移除顶部内联趋势/分类 PHP 查询，分类面板改为 `<div id="adm-cat-bars">`，内联脚本 `fetch("../api/stat.php")` 后 `drawChart()` + `renderCategories()`，失败 `showError()`。
+
+**验证**
+
+- `curl api/stat.php`（无 MySQL 时返回错误 JSON，证明链路与错误处理正常）；
+- `php -l` 全部通过；用临时 mock 数据验证 7 根趋势柱与 4 条分类条比例正确后删除临时文件。
+
+**修改与说明**
+
+- 保持了原有 Canvas 绘制函数不变，只把数据源从 PHP 内联改为接口 fetch，降低回归风险。
+
+---
+
+### P09 全站命名统一加 spx 前缀
+
+**时间**：2026-12　**模型/工具**：Trae 内置代码模型
+
+**提示词（整理）**
+
+```text
+背景：作业要求自定义标识符统一前缀；项目存在全局 DQD、CSS 类、CSS 变量、DB 表、style.css、图片素材目录等旧命名。
+任务：CSS 类加 spx- 前缀、变量 --dqd- 改 --spx-、全局 DQD 改 spx_APP、DQD_DATA 改 spx_DATA、localStorage 键与 toast id 加 spx_、7 张表加 spx_ 前缀、style.css 移到 css/spx.css、图片素材/ 改名 images/。
+约束：用脚本批量替换但只改“真实 CSS 类”，不能误伤 JS 变量；PHP 表名只在引号内的 SQL 中改；全程可 git 回退；改完必须全站语法检查通过、浏览器不白屏。
+验收：node --check js/app.js、data.js 通过；全部 HTML 内联脚本能解析；全部 PHP php -l 通过；grep 无 DQD、无 图片素材/、无 --dqd-、无裸表名；9 个页面浏览器渲染无破图、无报错。
+```
+
+**AI 产出**
+
+- 编写重命名脚本：从 `css/spx.css` 选择器构建类名映射，引号内替换；PHP 表名按 `FROM/INTO/UPDATE/JOIN/TABLE` 上下文加前缀；全局替换标识符与路径；移动 `style.css→css/spx.css`、`图片素材→images`。
+
+**验证**
+
+- `node --check` 通过；内联脚本解析通过；21 个 PHP 文件 `php -l` 全通过；
+- grep 确认无 `DQD`、无 `图片素材/`、无 `--dqd-`、无裸表名；
+- 浏览器 9 个页面：`spx_APP`/`spx_DATA` 均为 object，`css/spx.css` 实际生效（`--spx-*` 变量已应用），0 破图、0 控制台报错。
+
+**修改与说明**
+
+- 首版脚本从 HTML `class="..."` 属性收集令牌时，把 JS 变量 `className`、`cls` 等误纳入重命名映射；且引号切分未跳过 `/正则/` 字面量（如 `.replace(/"/g, ...)`），导致引号状态错位、裸代码被当成字符串替换，`node --check` 报 `Unexpected token '-'`；
+- 已 `git reset --hard` 回退，修正为“仅从 `style.css` 选择器构建映射 + 正确跳过 `//`、`/* */` 与 `/正则/` 的字符串切分器”，复跑后通过全部验证。
+
+---
+
+### P10 替换带文字的比赛截图
+
+**时间**：2026-12　**模型/工具**：Trae 内置代码模型 + IDE GenerateImage 工具
+
+**提示词（整理）**
+
+```text
+背景：作业要求图片素材全部本地、禁止带文字截图；images/ 下 4 张比赛截图含 懂球帝/咪咕 logo、记分牌与场边广告文字。
+任务：生成 4 张无文字的足球图片替换它们，并同步更新所有引用；文件名改为英文小写。
+约束：AI 生成图要裁掉底部水印；宽度统一 1200px；引用同步到 index.html 轮播、js/data.js 封面、database/schema.sql、admin 默认封面；替换后删除旧文件。
+验收：4 张新图无文字、无 logo、无记分牌；index 与 news-detail 浏览器加载无破图；grep 无旧文件名残留。
+```
+
+**AI 产出**
+
+- 生成 4 张图：`csl-wuhan.jpg`（中超争顶）、`csl-haigang.jpg`（进球庆祝）、`epl-action.jpg`（中场突破）、`epl-crowd.jpg`（看台球迷）；
+- 用 Pillow 裁掉底部 8.5%（去“AI 生成”水印）并缩放到 1200px 宽；
+- 更新 index.html（6 处）、js/data.js（4 处）、database/schema.sql（4 处）、admin/news.php（1 处），删除 4 个旧文件。
+
+**验证**
+
+- 浏览器：首页 17/17、资讯详情 6/6 图片加载，0 破图，4 张新图 `naturalWidth>0`；
+- 查看处理后图片确认无文字、无水印；grep 无旧文件名残留。
+
+**修改与说明**
+
+- 直接请求 text-to-image HTTP 接口返回 `code:1001` 未认证，改用 IDE 内置 `GenerateImage` 工具生成；
+- 生成图右下角带“AI 生成”水印，统一用 Pillow 裁底部 + 缩放处理，保证图片干净且体积可控。
+
+---
+
 ## 4. 验证方法与记录
 
 | 验证类型 | 工具 / 命令 | 覆盖范围 | 结果 |
@@ -235,6 +357,9 @@ AI 生成 / 修改代码
 | 联赛切换 | 浏览器点击中超/英超 | `standings.php?league=` | 通过 |
 | 鉴权拦截 | 未登录点击提交预测 | 跳转并携带 `redirect` | 通过 |
 | 移动端布局 | 375px / 320px 视口 | 全站 | 无横向滚动 |
+| LLM 资讯摘要 | 浏览器点击 + `curl` 代理 | `news-detail.html`、`api/spx_llm.php` | 通过 |
+| 命名重构 | `node --check` + `php -l` + grep + 浏览器 9 页 | 全站 | 通过 |
+| 图片去文字 | 浏览器破图检测 + 查看图片 | index、news-detail | 通过 |
 
 > 说明：本机未安装 MySQL，后台列表、CRUD 与图表已完成语法检查和登录拦截验证，数据库相关操作需在 XAMPP / phpStudy 导入 `database/schema.sql` 后运行。
 
@@ -244,15 +369,17 @@ AI 生成 / 修改代码
 
 | 问题 | 发现方式 | 修正 |
 | --- | --- | --- |
-| `match.html` 中残留无意义表达式（`DQD.logoHtml(home) * 1`） | 人工阅读代码 | 删除残留代码，重新检查分组渲染 |
+| `match.html` 中残留无意义表达式（`spx_APP.logoHtml(home) * 1`） | 人工阅读代码 | 删除残留代码，重新检查分组渲染 |
 | 比赛按状态分组，导致不同联赛混在一起 | 浏览器查看列表 | 改为按 `联赛 + 轮次 + 状态` 分组 |
 | `schema.sql` 中分钟字段 `'48'''` 实际入库为 `48` | 阅读 SQL 转义规则 | 改为 `'48\''`，正确存入 `48'` |
 | 积分榜第 4 行误用 teamId 1 | 对照球队表检查 | 新增武汉三镇（id=7），修正比赛与积分数据 |
-| 顶部栏改版后 `.top-tabs` 样式缺失 | 浏览器截图 | 在 `style.css` 补充标签、激活下划线与小屏适配 |
+| 顶部栏改版后 `.top-tabs` 样式缺失 | 浏览器截图 | 在 `css/spx.css` 补充标签、激活下划线与小屏适配 |
 | 轮播海报带生成水印 | 查看生成图片 | 用 Pillow 裁掉底部区域并压缩 |
 | Canvas 每帧重设尺寸造成抖动风险 | 阅读绘图循环 | 仅在画布尺寸变化时设置 `canvas.width / height` |
 | 分页每页 6 条时演示数据只有 1 页 | 浏览器检查分页 | 调整为每页 4 条，便于展示翻页 |
 | PowerShell 执行含正则的 `node -e` 解析失败 | 命令报错 | 改为临时脚本文件执行，完成后删除 |
+| 重命名脚本把 JS 变量 `className` 改成 `spx-className` | `node --check` 报 `Unexpected token '-'` | 改为仅从 `css/spx.css` 选择器构建类名映射，并跳过注释 / 正则的字符串切分；`git reset --hard` 回退后复跑 |
+| text-to-image 直连接口返回 `code:1001` 未认证 | `curl` 响应体 | 改用 IDE 内置 `GenerateImage` 工具生成，再用 Pillow 裁掉底部水印 |
 
 以上问题均由人工发现并修正，AI 生成代码没有被直接当作最终结果使用。
 

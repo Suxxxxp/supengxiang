@@ -19,7 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($username === '' || $password === '') {
         $error = '请输入账号和密码';
     } else {
-        $stmt = adm_db()->prepare('SELECT * FROM users WHERE username = :u AND is_admin = 1 LIMIT 1');
+        $stmt = adm_db()->prepare('SELECT * FROM spx_users WHERE username = :u AND is_admin = 1 LIMIT 1');
         $stmt->execute(array(':u' => $username));
         $row = $stmt->fetch();
 

@@ -2,245 +2,286 @@
 <!--
   《高级网页设计I》网页元素设计 项目作业
   学号：24002120405    姓名：spx    时间：2026-12
-  页面：首页（资讯聚合）
-  网页元素：① 顶部搜索栏  ② 比分榜  ③ 比赛动态卡片
+  页面：首页（头条 / 体坛 / 评分 / 圈子）
 -->
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="懂球帝移动端首页，聚合足球资讯、实时比分与比赛动态">
+  <meta name="description" content="懂球帝移动端首页，聚合足球资讯、评分对线与球迷圈子">
   <title>懂球帝 - 足球资讯与比分</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="css/spx.css">
 </head>
 <body>
-  <div class="dqd-app spx-24002120405">
-    <div id="top-bar"></div>
+  <div class="spx-dqd-app spx-24002120405">
+    <div id="spx-top-bar"></div>
 
-    <!-- ============ 网页元素1：搜索栏 ============ -->
-    <section class="search-wrap">
-      <a class="search-bar" href="news.html">
-        <span class="search-icon">&#128269;</span>
-        <span class="search-placeholder">懂球帝抽象馆</span>
-      </a>
-    </section>
-
-    <!-- ============ 大图轮播（自动播放，可点击圆点/左右滑动） ============ -->
-    <section class="banner" id="banner">
-      <div class="banner-track" id="banner-track">
-        <a class="banner-slide" href="news-detail.html?id=5">
-          <img class="banner-img" src="图片素材/海报-中超争冠.jpg" alt="中超争冠海报">
-          <span class="banner-mask"></span>
-          <span class="banner-title">中超争冠进入白热化，海港手握赛点</span>
+    <main class="spx-home-main">
+      <section class="spx-home-channel" data-spx-panel="headline" aria-label="头条">
+        <a class="spx-home-search" href="news.html">
+          <svg class="spx-home-search-svg" viewBox="0 0 32 32" aria-hidden="true"><circle cx="14" cy="14" r="9"/><path d="m21 21 7 7"/></svg>
+          <span>懂球帝抽象馆</span>
         </a>
-        <a class="banner-slide" href="news-detail.html?id=3">
-          <img class="banner-img" src="图片素材/海报-英超夜战.jpg" alt="英超夜战海报">
-          <span class="banner-mask"></span>
-          <span class="banner-title">英超第7轮：利兹联 vs 曼联焦点战</span>
+        <a class="spx-ai-entry" href="ai.html">
+          <span class="spx-ai-entry-icon">AI</span>
+          <span class="spx-ai-entry-copy"><strong>AI 评论分析</strong><small>把球迷评论转换成结构化数据</small></span>
+          <span class="spx-ai-entry-arrow">›</span>
         </a>
-        <a class="banner-slide" href="news-detail.html?id=1">
-          <img class="banner-img" src="图片素材/武汉.jpg" alt="三镇1-3申花">
-          <span class="banner-mask"></span>
-          <span class="banner-title">三镇1-3申花保级希望渺茫，阿苏埃、路易斯破门</span>
+        <a class="spx-home-hero" href="news-detail.html?id=2">
+          <img src="images/epl-action.jpg" alt="焦点赛事">
+          <span class="spx-home-hero-shade"></span>
+          <strong>马德兴：U20国足冲击世青赛难度陡增...</strong>
+          <span class="spx-home-hero-dots"><i></i><i></i><i></i></span>
         </a>
-        <a class="banner-slide" href="news-detail.html?id=2">
-          <img class="banner-img" src="图片素材/海港.jpg" alt="成都0-3海港">
-          <span class="banner-mask"></span>
-          <span class="banner-title">下场天王山！成都0-3海港，武磊破门</span>
-        </a>
-        <a class="banner-slide" href="news-detail.html?id=4">
-          <img class="banner-img" src="图片素材/曼联进球.jpg" alt="弗格森爵士">
-          <span class="banner-mask"></span>
-          <span class="banner-title">镜头给到看台上的弗格森爵士，老爵爷神情专注</span>
-        </a>
-      </div>
-      <div class="banner-dots" id="banner-dots">
-        <button class="banner-dot banner-dot-active" type="button" aria-label="第1张海报"></button>
-        <button class="banner-dot" type="button" aria-label="第2张海报"></button>
-        <button class="banner-dot" type="button" aria-label="第3张海报"></button>
-        <button class="banner-dot" type="button" aria-label="第4张海报"></button>
-        <button class="banner-dot" type="button" aria-label="第5张海报"></button>
-      </div>
-    </section>
-
-    <!-- ============ 网页元素2：比分榜 ============ -->
-    <section class="score-board" id="score-board"></section>
-
-    <!-- ============ 要闻列表 ============ -->
-    <div class="section-head">
-      <h2 class="section-title">头条要闻</h2>
-      <a class="section-more" href="news.html">更多 &gt;</a>
-    </div>
-    <section class="list-block" id="news-list">
-      <div class="empty">加载中...</div>
-    </section>
-
-    <!-- ============ 网页元素3：比赛动态卡片 ============ -->
-    <section class="match-live">
-      <div class="match-live-head">
-        <h3 class="match-live-title">利兹联 vs 曼联 比赛动态</h3>
-        <a class="match-live-close" href="match.html">&times;</a>
-      </div>
-      <div class="match-live-cards">
-        <article class="live-card">
-          <div class="live-card-pic">
-            <img src="图片素材/博格巴射门.jpg" alt="曼联换人">
-            <span class="live-card-badge">GIF</span>
+        <section class="spx-youth-matches" aria-label="U17世界杯赛程">
+          <div class="spx-youth-match">
+            <div class="spx-youth-head"><span>U17世界杯...</span><b>CCTV5+</b></div>
+            <div class="spx-youth-body">
+              <div><span><i class="spx-mini-flag spx-flag-jp"></i>日本U17</span><span><i class="spx-mini-flag spx-flag-fr"></i>法国...</span></div>
+              <strong>今天<br>21:00</strong>
+            </div>
           </div>
-          <p class="live-card-text">曼联换人调整，利马被马拉维拉换下</p>
-        </article>
-        <article class="live-card">
-          <div class="live-card-pic">
-            <img src="图片素材/博格巴射门.jpg" alt="博格巴尔射门">
-            <span class="live-card-badge">GIF</span>
+          <div class="spx-youth-match">
+            <div class="spx-youth-head"><span>U17世界杯 1/4...</span><em>未开始</em></div>
+            <div class="spx-youth-body">
+              <div><span><i class="spx-mini-flag spx-flag-es"></i>西班牙U17</span><span><i class="spx-mini-flag spx-flag-ar"></i>阿根...</span></div>
+              <strong>明天<br>00:00</strong>
+            </div>
           </div>
-          <p class="live-card-text">博格巴尔右脚低射，皮球被拉姆斯没收</p>
-        </article>
-        <article class="live-card">
-          <div class="live-card-pic">
-            <img src="图片素材/曼联进球.jpg" alt="镜头给到">
-            <span class="live-card-badge">GIF</span>
+        </section>
+        <article class="spx-bus-promo">
+          <div class="spx-bus-copy">
+            <h2>大巴正在尝试突破！<br>“曼联大巴”表情包上线，快来试试吧~</h2>
+            <div class="spx-home-meta"><span class="spx-pinned">置顶</span><span class="spx-hot-count">2267</span></div>
+            <div class="spx-promo-reactions"><span><img src="images/头像.jpg" alt="">285</span><span><img src="images/头像.jpg" alt="">177</span></div>
           </div>
-          <p class="live-card-text">镜头给到看台上的弗格森爵士</p>
+          <svg class="spx-promo-bus" viewBox="0 0 150 120" aria-label="红色大巴插画">
+            <path d="M29 22 22 5l9 11M110 18l10-15 2 20" fill="none" stroke="#d81018" stroke-width="6" stroke-linecap="round"/>
+            <path d="M23 34Q27 16 54 14h47q24 2 28 26l5 51H19l4-57Z" fill="#e41720" stroke="#171717" stroke-width="3"/>
+            <path d="M34 29h63q17 1 20 24H30l4-24Z" fill="#20262a"/>
+            <path d="M30 57h91v23H27l3-23Z" fill="#f2c717"/>
+            <path d="M38 61h31v15H35z" fill="#d71920"/>
+            <circle cx="42" cy="92" r="12" fill="#222"/><circle cx="42" cy="92" r="5" fill="#aaa"/>
+            <circle cx="111" cy="92" r="12" fill="#222"/><circle cx="111" cy="92" r="5" fill="#aaa"/>
+            <path d="M124 66h8M23 69H12" stroke="#fff4c4" stroke-width="7" stroke-linecap="round"/>
+          </svg>
         </article>
-      </div>
-    </section>
+        <section class="spx-home-news" id="spx-headline-news"></section>
+      </section>
 
-    <div id="bottom-nav"></div>
+      <section class="spx-home-channel" data-spx-panel="sports" aria-label="体坛" hidden>
+        <a class="spx-home-search" href="news.html">
+          <svg class="spx-home-search-svg" viewBox="0 0 32 32" aria-hidden="true"><circle cx="14" cy="14" r="9"/><path d="m21 21 7 7"/></svg>
+          <span>懂球帝抽象馆</span>
+        </a>
+        <a class="spx-home-hero" href="news-detail.html?id=4">
+          <img src="images/epl-crowd.jpg" alt="体坛焦点">
+          <span class="spx-home-hero-shade"></span>
+          <strong>懂球译站｜维斯塔潘&amp;拉塞尔：天才和...</strong>
+          <span class="spx-home-hero-dots"><i></i><i></i><i></i></span>
+        </a>
+        <section class="spx-home-news" id="spx-sports-news"></section>
+      </section>
+
+      <section class="spx-home-channel spx-rating-channel" data-spx-panel="rating" aria-label="评分" hidden>
+        <nav class="spx-rating-tabs" aria-label="评分分类">
+          <button class="spx-active" type="button">发现</button><button type="button">对线</button>
+          <button type="button">榜单</button><button type="button">懂球乎</button>
+        </nav>
+        <div class="spx-rating-section-head"><h2>今天吵什么</h2><a href="news.html?category=评分">全部对线<span>›</span></a></div>
+        <section class="spx-vote-list" id="spx-vote-list"></section>
+        <button class="spx-vote-create" id="spx-vote-create" type="button"><strong>＋</strong><span>发起</span></button>
+      </section>
+
+      <section class="spx-home-channel spx-circles-channel" data-spx-panel="circles" aria-label="圈子" hidden>
+        <nav class="spx-circle-tabs" aria-label="圈子分类">
+          <button class="spx-active" type="button">进圈</button><button type="button">精选</button><button type="button">关注</button>
+        </nav>
+        <div class="spx-circle-browser">
+          <aside class="spx-circle-categories" id="spx-circle-categories"></aside>
+          <div class="spx-circle-content">
+            <section class="spx-circle-section">
+              <h2 class="spx-circle-section-title"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 28S3 20 3 11a7 7 0 0 1 13-4 7 7 0 0 1 13 4c0 9-13 17-13 17Z"/></svg>我的关注 <small>8个</small></h2>
+              <div class="spx-circle-grid" id="spx-followed-circles"></div>
+            </section>
+            <section class="spx-circle-section">
+              <h2 class="spx-circle-section-title spx-circle-hot-title"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M17 2c2 8-5 9-5 14 0 2 1 3 3 3 4 0 5-5 4-8 5 4 8 8 7 12-1 5-5 7-10 7S6 27 6 21c0-7 7-10 11-19Z"/></svg>当前热门 <small>24个</small></h2>
+              <div class="spx-circle-grid" id="spx-hot-circles"></div>
+            </section>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div id="spx-bottom-nav"></div>
   </div>
 
   <script src="js/data.js"></script>
   <script src="js/app.js"></script>
   <script>
-    DQD.init("index");
-
-    /* ----- 大图轮播：自动播放 + 圆点切换 + 触摸滑动 ----- */
     (function () {
-      var banner = document.getElementById("banner");
-      var track = document.getElementById("banner-track");
-      var dots = document.querySelectorAll("#banner-dots .banner-dot");
-      var total = dots.length;
-      var current = 0;
-      var timer = null;
-      var startX = 0;
-      var suppressClick = false;
+      "use strict";
+      var spx_allowed = ["sports", "rating", "headline", "circles"];
+      var spx_queryChannel = spx_APP.qs("channel");
+      var spx_initial = spx_allowed.indexOf(spx_queryChannel) !== -1 ? spx_queryChannel : "headline";
+      spx_APP.init("index", { home: true, channel: spx_initial });
 
-      if (!banner || !track || !total) return;
-
-      function go(index) {
-        current = (index + total) % total;
-        track.style.transform = "translateX(-" + current * 100 + "%)";
-        for (var i = 0; i < total; i++) {
-          dots[i].className = "banner-dot" + (i === current ? " banner-dot-active" : "");
+      var spx_headlineNews = [
+        { id: 4, title: "懂球译站｜维斯塔潘&拉塞尔：天才和老师面前的乖学生", cover: "images/epl-crowd.jpg", comments: 95, pinned: true },
+        { id: 5, title: "958页裁决书揭开的曼城财务迷局，英超争冠格局迎来新变量", cover: "images/epl-action.jpg", comments: 128, pinned: false },
+        { id: 2, title: "下场天王山！成都0-3海港继续推迟夺冠，武磊破门", cover: "images/csl-haigang.jpg", comments: 236, pinned: false }
+      ];
+      var spx_sportsNews = [
+        { id: 4, title: "懂球译站｜维斯塔潘&拉塞尔：天才和老师面前的乖学生", cover: "images/epl-crowd.jpg", comments: 95, pinned: true },
+        { id: 3, title: "穆勒领衔温哥华白浪晋级西决PK布尔基，东部第三第五会师东决", cover: "images/epl-action.jpg", comments: 1, pinned: false },
+        { id: 5, title: "拉巴斯公开赛：海拔3232米的网球实验", cover: "images/csl-wuhan.jpg", comments: 18, pinned: false },
+        { id: 6, title: "托尼-阿伦质疑文班亚马关键球选择", cover: "images/csl-haigang.jpg", comments: 46, pinned: false }
+      ];
+      var spx_votes = [
+        {
+          image: "images/epl-crowd.jpg", people: "1,059", views: "3.3万",
+          question: "皇马、马竞本轮均丢分，本赛季西甲冠军归属是否可以说已失去悬念？",
+          choices: ["不是", "是"],
+          opinions: [["不是", "这才哪到哪，足球是圆的，就像马竞和贝蒂斯"], ["是", "内格雷拉联赛，没招"]]
+        },
+        {
+          image: "images/epl-action.jpg", people: "168", views: "1.4万",
+          question: "高强度逼抢和快速反击，哪一种才是现代足球最有效的战术？",
+          choices: ["高位逼抢", "快速反击"],
+          opinions: [["高位逼抢", "把战火燃烧在对方半场"], ["快速反击", "效率才是赢球的关键"]]
         }
+      ];
+      var spx_followed = [
+        { name: "中国足球", count: "794万", badge: "CFA", color: "#d7292f", notice: "999+" },
+        { name: "大连英博", count: "736万", badge: "DL", color: "#2565a7", notice: "999+" },
+        { name: "山东泰山", count: "906万", badge: "TS", color: "#e58a22", notice: "999+" },
+        { name: "皇家马德里", count: "464万", badge: "RM", color: "#d7b447", notice: "999+" },
+        { name: "中国女足", count: "5.5万", badge: "女", color: "#78358e", notice: "665" },
+        { name: "对线", count: "6102", badge: "对", color: "#557bd7" },
+        { name: "榜单", count: "3823", badge: "1", color: "#e7b72c" },
+        { name: "懂球乎", count: "9192", badge: "懂", color: "#5189d9" }
+      ];
+      var spx_hot = [
+        { name: "托特纳姆热刺", count: "939万", badge: "TOT", color: "#e7e9f3" },
+        { name: "山东泰山", count: "906万", badge: "TS", color: "#e58a22" },
+        { name: "上海海港", count: "870万", image: "images/海港队标.jpg" },
+        { name: "阿森纳", count: "826万", badge: "ARS", color: "#d72b35" },
+        { name: "中国足球", count: "794万", badge: "CFA", color: "#d7292f" },
+        { name: "大连英博", count: "736万", badge: "DL", color: "#2565a7" },
+        { name: "巴塞罗那", count: "613万", badge: "FCB", color: "#80336d" },
+        { name: "云南玉昆", count: "613万", badge: "YN", color: "#f08b2e" },
+        { name: "曼联", count: "589万", image: "images/曼联队标.jpg" },
+        { name: "利兹联", count: "468万", image: "images/利兹联队标.jpg" },
+        { name: "成都蓉城", count: "526万", image: "images/成都队标.jpg" },
+        { name: "懂球帝", count: "1024万", badge: "懂", color: "#24a763" }
+      ];
+
+      function spx_newsItem(item) {
+        return '<article class="spx-home-news-item"><a href="news-detail.html?id=' + item.id + '">' +
+          '<div class="spx-home-news-copy"><h2>' + spx_APP.escapeHtml(item.title) + '</h2>' +
+          '<div class="spx-home-meta">' + (item.pinned ? '<span class="spx-pinned">置顶</span>' : "") +
+          '<span class="spx-comment-count">' + item.comments + '</span></div></div>' +
+          '<img class="spx-home-news-thumb" src="' + item.cover + '" alt="' + spx_APP.escapeHtml(item.title) + '"></a>' +
+          '<button class="spx-news-dismiss" type="button" aria-label="不感兴趣">×</button></article>';
       }
 
-      function stop() {
-        if (timer) {
-          clearInterval(timer);
-          timer = null;
-        }
+      function spx_voteCard(item, index) {
+        return '<article class="spx-vote-card"><div class="spx-vote-photo"><img src="' + item.image + '" alt="对线话题">' +
+          '<div class="spx-vote-photo-meta"><span><i></i>对线 · ' + item.people + ' 人已表态</span><span class="spx-vote-views">' + item.views + '</span></div></div>' +
+          '<div class="spx-vote-content"><h2>' + spx_APP.escapeHtml(item.question) + '</h2>' +
+          '<div class="spx-vote-choices">' + item.choices.map(function (choice) {
+            return '<button type="button" data-spx-vote="' + index + '">' + spx_APP.escapeHtml(choice) + '</button>';
+          }).join("") + '</div>' +
+          '<div class="spx-vote-opinions">' + item.opinions.map(function (opinion, opinionIndex) {
+            return '<p class="' + (opinionIndex ? "spx-opinion-agree" : "") + '"><b>' + spx_APP.escapeHtml(opinion[0]) + '</b><span>' + spx_APP.escapeHtml(opinion[1]) + '</span></p>';
+          }).join("") + '</div></div></article>';
       }
 
-      function play() {
-        stop();
-        timer = setInterval(function () { go(current + 1); }, 4000);
+      function spx_circleCard(item) {
+        var badge = item.image
+          ? '<img src="' + item.image + '" alt="' + spx_APP.escapeHtml(item.name) + '">'
+          : '<span class="spx-circle-crest" style="--spx-crest:' + item.color + '">' + item.badge + '</span>';
+        return '<a class="spx-circle-card" href="team.html"><span class="spx-circle-badge">' + badge +
+          (item.notice ? '<b>' + item.notice + '</b>' : "") + '</span><strong>' + spx_APP.escapeHtml(item.name) + '</strong>' +
+          '<span class="spx-circle-count">' + item.count + '</span></a>';
       }
 
-      for (var i = 0; i < total; i++) {
-        dots[i].addEventListener("click", function () {
-          go(Number(this.getAttribute("data-index")) || 0);
-          play();
+      function spx_renderCircles() {
+        document.getElementById("spx-followed-circles").innerHTML = spx_followed.map(spx_circleCard).join("");
+        document.getElementById("spx-hot-circles").innerHTML = spx_hot.map(spx_circleCard).join("");
+        var categories = ["我的关注", "当前热门", "推荐", "英超", "中超", "西甲", "意甲", "德甲", "法甲", "足彩", "中甲", "中乙", "国家队"];
+        document.getElementById("spx-circle-categories").innerHTML = categories.map(function (item, index) {
+          return '<button class="' + (index === 0 ? "spx-active" : "") + '" type="button">' + item + '</button>';
+        }).join("");
+      }
+
+      function spx_centerTopTab(key) {
+        window.requestAnimationFrame(function () {
+          var nav = document.querySelector(".spx-top-tabs");
+          var tab = document.querySelector('[data-spx-channel="' + key + '"]');
+          if (!nav || !tab) return;
+          nav.scrollLeft = tab.offsetLeft - nav.offsetLeft - (nav.clientWidth - tab.clientWidth) / 2;
         });
-        dots[i].setAttribute("data-index", i);
       }
 
-      banner.addEventListener("mouseenter", stop);
-      banner.addEventListener("mouseleave", play);
-
-      banner.addEventListener("touchstart", function (e) {
-        startX = e.touches[0].clientX;
-        suppressClick = false;
-        stop();
-      }, { passive: true });
-
-      banner.addEventListener("touchend", function (e) {
-        var dx = e.changedTouches[0].clientX - startX;
-        if (Math.abs(dx) > 40) {
-          suppressClick = true;
-          go(dx < 0 ? current + 1 : current - 1);
+      function spx_showChannel(key) {
+        if (spx_allowed.indexOf(key) === -1) key = "headline";
+        var panels = document.querySelectorAll("[data-spx-panel]");
+        for (var i = 0; i < panels.length; i++) {
+          panels[i].hidden = panels[i].getAttribute("data-spx-panel") !== key;
         }
-        play();
+        document.body.setAttribute("data-spx-home-channel", key);
+        spx_centerTopTab(key);
+        window.scrollTo(0, 0);
+      }
+
+      document.getElementById("spx-headline-news").innerHTML = spx_headlineNews.map(spx_newsItem).join("");
+      document.getElementById("spx-sports-news").innerHTML = spx_sportsNews.map(spx_newsItem).join("");
+      document.getElementById("spx-vote-list").innerHTML = spx_votes.map(spx_voteCard).join("");
+      spx_renderCircles();
+      spx_showChannel(spx_initial);
+
+      document.addEventListener("spx:channel", function (event) {
+        spx_showChannel(event.detail);
       });
 
-      banner.addEventListener("click", function (e) {
-        if (suppressClick) {
-          e.preventDefault();
-          suppressClick = false;
+      document.querySelector(".spx-home-main").addEventListener("click", function (event) {
+        var dismiss = event.target.closest(".spx-news-dismiss");
+        var vote = event.target.closest("[data-spx-vote]");
+        var ratingTab = event.target.closest(".spx-rating-tabs button");
+        var circleTab = event.target.closest(".spx-circle-tabs button");
+        var category = event.target.closest(".spx-circle-categories button");
+        if (dismiss) dismiss.closest(".spx-home-news-item").remove();
+        if (vote) {
+          var choices = vote.parentElement.querySelectorAll("button");
+          for (var i = 0; i < choices.length; i++) choices[i].classList.remove("spx-vote-selected");
+          vote.classList.add("spx-vote-selected");
+          spx_APP.toast("表态成功：" + vote.textContent);
+        }
+        if (ratingTab) {
+          var ratingTabs = ratingTab.parentElement.querySelectorAll("button");
+          for (var j = 0; j < ratingTabs.length; j++) ratingTabs[j].classList.remove("spx-active");
+          ratingTab.classList.add("spx-active");
+        }
+        if (circleTab) {
+          var circleTabs = circleTab.parentElement.querySelectorAll("button");
+          for (var k = 0; k < circleTabs.length; k++) circleTabs[k].classList.remove("spx-active");
+          circleTab.classList.add("spx-active");
+        }
+        if (category) {
+          var categoryTabs = category.parentElement.querySelectorAll("button");
+          for (var m = 0; m < categoryTabs.length; m++) categoryTabs[m].classList.remove("spx-active");
+          category.classList.add("spx-active");
+          if (category.textContent === "当前热门") {
+            document.querySelector(".spx-circle-hot-title").scrollIntoView({ block: "start" });
+          }
         }
       });
 
-      document.addEventListener("visibilitychange", function () {
-        if (document.hidden) stop();
-        else play();
+      document.getElementById("spx-vote-create").addEventListener("click", function () {
+        spx_APP.toast("发起对线");
       });
-
-      var reduceMotion = window.matchMedia &&
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (!reduceMotion) play();
     })();
-
-    /* ----- 比分榜：一场已结束 + 一场进行中 ----- */
-    var finished = DQD.match(1);
-    var live = DQD.match(2);
-
-    function scoreCol(m) {
-      var home = DQD.team(m.homeId);
-      var away = DQD.team(m.awayId);
-      var liveCls = m.status === "live" ? " score-state-live" : "";
-      var numCls = m.status === "live" ? " score-num score-num-live" : " score-num";
-      return (
-        '<div class="score-col">' +
-        '  <div class="score-col-head">' +
-        '    <span class="score-league">' + m.league + " " + m.round + "</span>" +
-        '    <span class="score-state' + liveCls + '">' +
-        (m.status === "live" ? m.minute : "已结束") + "</span>" +
-        "  </div>" +
-        '  <div class="score-row">' +
-        DQD.logoHtml(home, "score-logo") +
-        '    <span class="score-team">' + DQD.escapeHtml(home.name) + "</span>" +
-        '    <span class="' + numCls + '">' + m.homeScore + "</span>" +
-        "  </div>" +
-        '  <div class="score-row">' +
-        DQD.logoHtml(away, "score-logo") +
-        '    <span class="score-team">' + DQD.escapeHtml(away.name) + "</span>" +
-        '    <span class="' + numCls + '">' + m.awayScore + "</span>" +
-        "  </div>" +
-        "</div>"
-      );
-    }
-    document.getElementById("score-board").innerHTML = scoreCol(finished) + scoreCol(live);
-
-    /* ----- 要闻列表：接口优先，本地数据兜底 ----- */
-    function newsItem(n) {
-      return (
-        '<a class="news-item" href="news-detail.html?id=' + n.id + '">' +
-        '  <div class="news-left">' +
-        '    <p class="news-title">' + DQD.escapeHtml(n.title) + "</p>" +
-        '    <div class="news-meta">' +
-        (n.isTop ? '<span class="news-top">置顶</span>' : "") +
-        '      <span class="news-hot">🔥 ' + DQD.formatViews(n.views) + "</span>" +
-        '      <span class="news-tag"># ' + DQD.escapeHtml(n.category) + "</span>" +
-        "    </div>" +
-        "  </div>" +
-        '  <img class="news-thumb" src="' + n.cover + '" alt="' + DQD.escapeHtml(n.title) + '">' +
-        "</a>"
-      );
-    }
-
-    DQD.loadNews({ limit: 3 }).then(function (list) {
-      document.getElementById("news-list").innerHTML = list.slice(0, 3).map(newsItem).join("");
-    });
   </script>
 </body>
 </html>

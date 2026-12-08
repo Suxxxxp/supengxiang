@@ -15,7 +15,7 @@ if ($id <= 0) {
 
 $stmt = db()->prepare(
     'SELECT id, title, summary, cover, category, tags, content, views, is_top, publish_time
-     FROM news WHERE id = :id LIMIT 1'
+     FROM spx_news WHERE id = :id LIMIT 1'
 );
 $stmt->execute(array(':id' => $id));
 $row = $stmt->fetch();
@@ -25,7 +25,7 @@ if (!$row) {
 }
 
 /* 阅读量 +1 */
-$update = db()->prepare('UPDATE news SET views = views + 1 WHERE id = :id');
+$update = db()->prepare('UPDATE spx_news SET views = views + 1 WHERE id = :id');
 $update->execute(array(':id' => $id));
 
 $paragraphs = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', $row['content']))));

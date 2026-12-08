@@ -14,9 +14,9 @@ $sql = 'SELECT m.id, m.league, m.round, m.status, m.minute, m.match_time,
                m.home_team_id, m.away_team_id, m.home_score, m.away_score,
                h.name AS home_name, h.logo AS home_logo,
                a.name AS away_name, a.logo AS away_logo
-        FROM matches m
-        JOIN teams h ON h.id = m.home_team_id
-        JOIN teams a ON a.id = m.away_team_id';
+        FROM spx_matches m
+        JOIN spx_teams h ON h.id = m.home_team_id
+        JOIN spx_teams a ON a.id = m.away_team_id';
 $params = array();
 
 if ($status !== '' && in_array($status, array('live', 'finished', 'upcoming'), true)) {

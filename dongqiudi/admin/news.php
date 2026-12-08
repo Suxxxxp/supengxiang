@@ -34,7 +34,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($id > 0) {
         $stmt = $db->prepare(
-            'UPDATE news SET title=:title, summary=:summary, cover=:cover, category=:category,
+            'UPDATE spx_news SET title=:title, summary=:summary, cover=:cover, category=:category,
              tags=:tags, content=:content, is_top=:is_top, publish_time=:time WHERE id=:id'
         );
         $stmt->execute(array(
@@ -45,7 +45,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         set_flash('资讯已更新');
     } else {
         $stmt = $db->prepare(
-            'INSERT INTO news (title, summary, cover, category, tags, content, views, is_top, publish_time)
+            'INSERT INTO spx_news (title, summary, cover, category, tags, content, views, is_top, publish_time)
              VALUES (:title, :summary, :cover, :category, :tags, :content, 0, :is_top, :time)'
         );
         $stmt->execute(array(
@@ -63,7 +63,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 if ($action === 'delete') {
     $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
     if ($id > 0) {
-        $stmt = $db->prepare('DELETE FROM news WHERE id = :id');
+        $stmt = $db->prepare('DELETE FROM spx_news WHERE id = :id');
         $stmt->execute(array(':id' => $id));
         set_flash('资讯已删除');
     }
@@ -74,7 +74,7 @@ if ($action === 'delete') {
 /* ---------- 编辑数据 ---------- */
 if ($action === 'edit') {
     $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
-    $stmt = $db->prepare('SELECT * FROM news WHERE id = :id LIMIT 1');
+    $stmt = $db->prepare('SELECT * FROM spx_news WHERE id = :id LIMIT 1');
     $stmt->execute(array(':id' => $id));
     $editing = $stmt->fetch();
 }
@@ -90,7 +90,7 @@ if ($keyword !== '') {
     $params[':kw3'] = $like;
 }
 
-$countStmt = $db->prepare('SELECT COUNT(*) FROM news' . $where);
+$countStmt = $db->prepare('SELECT COUNT(*) FROM spx_news' . $where);
 $countStmt->execute($params);
 $total = (int) $countStmt->fetchColumn();
 
@@ -101,7 +101,7 @@ $page = max(1, min($page, $pages));
 $offset = ($page - 1) * $perPage;
 
 $stmt = $db->prepare(
-    'SELECT id, title, category, views, is_top, publish_time FROM news' . $where .
+    'SELECT id, title, category, views, is_top, publish_time FROM spx_news' . $where .
     ' ORDER BY is_top DESC, publish_time DESC LIMIT ' . $perPage . ' OFFSET ' . $offset
 );
 $stmt->execute($params);
@@ -122,7 +122,7 @@ require __DIR__ . '/inc/header.php';
         <textarea class="adm-textarea" name="summary" rows="2"><?php echo $editing ? h($editing['summary']) : ''; ?></textarea>
       </label>
       <label>封面路径
-        <input class="adm-input" type="text" name="cover" value="<?php echo $editing ? h($editing['cover']) : '图片素材/武汉.jpg'; ?>">
+        <input class="adm-input" type="text" name="cover" value="<?php echo $editing ? h($editing['cover']) : 'images/csl-wuhan.jpg'; ?>">
       </label>
       <label>分类
         <select class="adm-input" name="category">

@@ -18,10 +18,10 @@ $userId = (int) $_SESSION['user_id'];
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     $stmt = db()->prepare(
         'SELECT p.*, m.league, m.round, h.name AS home_name, a.name AS away_name
-         FROM predictions p
-         JOIN matches m ON m.id = p.match_id
-         JOIN teams h ON h.id = m.home_team_id
-         JOIN teams a ON a.id = m.away_team_id
+         FROM spx_predictions p
+         JOIN spx_matches m ON m.id = p.match_id
+         JOIN spx_teams h ON h.id = m.home_team_id
+         JOIN spx_teams a ON a.id = m.away_team_id
          WHERE p.user_id = :uid ORDER BY p.id DESC'
     );
     $stmt->execute(array(':uid' => $userId));
@@ -52,14 +52,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         jsonFail('请填写有效的比赛与比分');
     }
 
-    $check = db()->prepare('SELECT id FROM matches WHERE id = :id LIMIT 1');
+    $check = db()->prepare('SELECT id FROM spx_matches WHERE id = :id LIMIT 1');
     $check->execute(array(':id' => $matchId));
     if (!$check->fetch()) {
         jsonFail('比赛不存在');
     }
 
     $stmt = db()->prepare(
-        'INSERT INTO predictions (user_id, match_id, home_score, away_score, result)
+        'INSERT INTO spx_predictions (user_id, match_id, home_score, away_score, result)
          VALUES (:uid, :mid, :home, :away, :result)'
     );
     $stmt->execute(array(

@@ -16,7 +16,7 @@ if ($limit < 1 || $limit > 50) {
 }
 
 $sql = 'SELECT id, title, summary, cover, category, tags, views, is_top, publish_time
-        FROM news WHERE 1 = 1';
+        FROM spx_news WHERE 1 = 1';
 $params = array();
 
 if ($category !== '' && $category !== '全部') {

@@ -12,7 +12,7 @@ $action = isset($_GET['action']) ? $_GET['action'] : 'list';
 $editing = null;
 $keyword = isset($_GET['keyword']) ? trim($_GET['keyword']) : '';
 
-$teams = $db->query('SELECT id, name, league FROM teams ORDER BY league, id')->fetchAll();
+$teams = $db->query('SELECT id, name, league FROM spx_teams ORDER BY league, id')->fetchAll();
 
 /* ---------- 保存 ---------- */
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -42,7 +42,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($id > 0) {
         $stmt = $db->prepare(
-            'UPDATE matches SET league=:league, round=:round, home_team_id=:home, away_team_id=:away,
+            'UPDATE spx_matches SET league=:league, round=:round, home_team_id=:home, away_team_id=:away,
              status=:status, minute=:minute, match_time=:time, home_score=:hs, away_score=:as WHERE id=:id'
         );
         $data[':id'] = $id;
@@ -50,7 +50,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         set_flash('比赛已更新');
     } else {
         $stmt = $db->prepare(
-            'INSERT INTO matches (league, round, home_team_id, away_team_id, status, minute, match_time, home_score, away_score)
+            'INSERT INTO spx_matches (league, round, home_team_id, away_team_id, status, minute, match_time, home_score, away_score)
              VALUES (:league, :round, :home, :away, :status, :minute, :time, :hs, :as)'
         );
         $stmt->execute($data);
@@ -63,7 +63,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 /* ---------- 删除 ---------- */
 if ($action === 'delete') {
     $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
-    $stmt = $db->prepare('DELETE FROM matches WHERE id = :id');
+    $stmt = $db->prepare('DELETE FROM spx_matches WHERE id = :id');
     $stmt->execute(array(':id' => $id));
     set_flash('比赛已删除');
     header('Location: matches.php');
@@ -73,15 +73,15 @@ if ($action === 'delete') {
 /* ---------- 编辑 ---------- */
 if ($action === 'edit') {
     $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
-    $stmt = $db->prepare('SELECT * FROM matches WHERE id = :id LIMIT 1');
+    $stmt = $db->prepare('SELECT * FROM spx_matches WHERE id = :id LIMIT 1');
     $stmt->execute(array(':id' => $id));
     $editing = $stmt->fetch();
 }
 
 /* ---------- 列表：搜索 + 分页 ---------- */
-$from = ' FROM matches m
-          JOIN teams h ON h.id = m.home_team_id
-          JOIN teams a ON a.id = m.away_team_id';
+$from = ' FROM spx_matches m
+          JOIN spx_teams h ON h.id = m.home_team_id
+          JOIN spx_teams a ON a.id = m.away_team_id';
 $where = ' WHERE 1 = 1';
 $params = array();
 if ($keyword !== '') {

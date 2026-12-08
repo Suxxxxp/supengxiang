@@ -40,7 +40,7 @@ if ($username === '' || $password === '') {
 }
 
 if ($action === 'login') {
-    $stmt = db()->prepare('SELECT * FROM users WHERE username = :username LIMIT 1');
+    $stmt = db()->prepare('SELECT * FROM spx_users WHERE username = :username LIMIT 1');
     $stmt->execute(array(':username' => $username));
     $row = $stmt->fetch();
 
@@ -62,7 +62,7 @@ if ($action === 'register') {
         jsonFail('用户名只能包含字母、数字和下划线');
     }
 
-    $check = db()->prepare('SELECT id FROM users WHERE username = :username LIMIT 1');
+    $check = db()->prepare('SELECT id FROM spx_users WHERE username = :username LIMIT 1');
     $check->execute(array(':username' => $username));
     if ($check->fetch()) {
         jsonFail('该用户名已注册');
@@ -72,21 +72,21 @@ if ($action === 'register') {
         ? trim($input['nickname']) : $username;
 
     $stmt = db()->prepare(
-        'INSERT INTO users (username, password, nickname, avatar, level, is_admin)
+        'INSERT INTO spx_users (username, password, nickname, avatar, level, is_admin)
          VALUES (:username, :password, :nickname, :avatar, 1, 0)'
     );
     $stmt->execute(array(
         ':username' => $username,
         ':password' => hash('sha256', $password),
         ':nickname' => $nickname,
-        ':avatar'   => '图片素材/头像.jpg',
+        ':avatar'   => 'images/头像.jpg',
     ));
 
     $row = array(
         'id'       => (int) db()->lastInsertId(),
         'username' => $username,
         'nickname' => $nickname,
-        'avatar'   => '图片素材/头像.jpg',
+        'avatar'   => 'images/头像.jpg',
         'level'    => 1,
     );
     $_SESSION['user_id'] = $row['id'];

@@ -15,7 +15,7 @@ if (!in_array($league, array('中超', '英超'), true)) {
 
 $stmt = db()->prepare(
     'SELECT s.*, t.name AS team_name, t.logo AS team_logo
-     FROM standings s JOIN teams t ON t.id = s.team_id
+     FROM spx_standings s JOIN spx_teams t ON t.id = s.team_id
      WHERE s.league = :league ORDER BY s.points DESC, (s.goals_for - s.goals_against) DESC'
 );
 $stmt->execute(array(':league' => $league));
@@ -39,7 +39,7 @@ foreach ($rows as $row) {
 
 $scorerStmt = db()->prepare(
     'SELECT sc.name, sc.goals, sc.team_id, t.name AS team_name
-     FROM scorers sc JOIN teams t ON t.id = sc.team_id
+     FROM spx_scorers sc JOIN spx_teams t ON t.id = sc.team_id
      WHERE sc.league = :league ORDER BY sc.goals DESC'
 );
 $scorerStmt->execute(array(':league' => $league));

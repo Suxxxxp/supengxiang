@@ -5,43 +5,43 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>资讯 - 懂球帝</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="css/spx.css">
 </head>
 <body>
-  <div class="dqd-app spx-24002120405">
-    <div id="top-bar"></div>
+  <div class="spx-dqd-app spx-24002120405">
+    <div id="spx-top-bar"></div>
 
-    <header class="page-head">
-      <h1 class="page-title">资讯</h1>
-      <a class="page-head-right" href="index.html">首页 &gt;</a>
+    <header class="spx-page-head">
+      <h1 class="spx-page-title">资讯</h1>
+      <a class="spx-page-head-right" href="index.html">首页 &gt;</a>
     </header>
 
-    <section class="search-wrap">
-      <div class="search-bar">
-        <span class="search-icon">&#128269;</span>
-        <input class="search-input" id="search-input" type="search" placeholder="搜索球队、球员、比赛">
+    <section class="spx-search-wrap">
+      <div class="spx-search-bar">
+        <span class="spx-search-icon">&#128269;</span>
+        <input class="spx-search-input" id="spx-search-input" type="search" placeholder="搜索球队、球员、比赛">
       </div>
     </section>
 
-    <div class="tab-bar" id="category-tabs">
-      <span class="tab-item active" data-category="全部">全部</span>
-      <span class="tab-item" data-category="中超">中超</span>
-      <span class="tab-item" data-category="英超">英超</span>
-      <span class="tab-item" data-category="深度">深度</span>
-      <span class="tab-item" data-category="评分">评分</span>
+    <div class="spx-tab-bar" id="category-tabs">
+      <span class="spx-tab-item spx-active" data-category="全部">全部</span>
+      <span class="spx-tab-item" data-category="中超">中超</span>
+      <span class="spx-tab-item" data-category="英超">英超</span>
+      <span class="spx-tab-item" data-category="深度">深度</span>
+      <span class="spx-tab-item" data-category="评分">评分</span>
     </div>
 
-    <section class="list-block" id="news-list">
-      <div class="empty">加载中...</div>
+    <section class="spx-list-block" id="news-list">
+      <div class="spx-empty">加载中...</div>
     </section>
 
-    <div id="bottom-nav"></div>
+    <div id="spx-bottom-nav"></div>
   </div>
 
   <script src="js/data.js"></script>
   <script src="js/app.js"></script>
   <script>
-    DQD.init("news");
+    spx_APP.init("news", { simple: true });
 
     var currentCategory = "全部";
     var requestToken = 0;
@@ -58,21 +58,21 @@
     function render(list) {
       if (!list.length) {
         document.getElementById("news-list").innerHTML =
-          '<div class="empty"><span class="empty-icon">🔍</span>没有找到相关资讯</div>';
+          '<div class="spx-empty"><span class="spx-empty-icon">🔍</span>没有找到相关资讯</div>';
         return;
       }
       document.getElementById("news-list").innerHTML = list.map(function (n) {
         return (
-          '<a class="news-item" href="news-detail.html?id=' + n.id + '">' +
-          '  <div class="news-left">' +
-          '    <p class="news-title">' + DQD.escapeHtml(n.title) + "</p>" +
-          '    <div class="news-meta">' +
-          (n.isTop ? '<span class="news-top">置顶</span>' : "") +
-          '      <span class="news-hot">🔥 ' + DQD.formatViews(n.views) + "</span>" +
-          '      <span class="news-tag"># ' + DQD.escapeHtml(n.category) + "</span>" +
+          '<a class="spx-news-item" href="news-detail.html?id=' + n.id + '">' +
+          '  <div class="spx-news-left">' +
+          '    <p class="spx-news-title">' + spx_APP.escapeHtml(n.title) + "</p>" +
+          '    <div class="spx-news-meta">' +
+          (n.isTop ? '<span class="spx-news-top">置顶</span>' : "") +
+          '      <span class="spx-news-hot">🔥 ' + spx_APP.formatViews(n.views) + "</span>" +
+          '      <span class="spx-news-tag"># ' + spx_APP.escapeHtml(n.category) + "</span>" +
           "    </div>" +
           "  </div>" +
-          '  <img class="news-thumb" src="' + n.cover + '" alt="' + DQD.escapeHtml(n.title) + '">' +
+          '  <img class="spx-news-thumb" src="' + n.cover + '" alt="' + spx_APP.escapeHtml(n.title) + '">' +
           "</a>"
         );
       }).join("");
@@ -82,12 +82,12 @@
        接口失败时 loadNews 自动回退本地数据，再在前端完成筛选 */
     function fetchNews() {
       var token = ++requestToken;
-      var keyword = document.getElementById("search-input").value.trim();
+      var keyword = document.getElementById("spx-search-input").value.trim();
       var params = { limit: 50 };
       if (currentCategory !== "全部") params.category = currentCategory;
       if (keyword) params.keyword = keyword;
 
-      DQD.loadNews(params).then(function (list) {
+      spx_APP.loadNews(params).then(function (list) {
         if (token !== requestToken) return;
         render(list.filter(function (n) {
           var okCategory = currentCategory === "全部" || n.category === currentCategory;
@@ -97,22 +97,22 @@
     }
 
     document.getElementById("category-tabs").addEventListener("click", function (e) {
-      var tab = e.target.closest(".tab-item");
+      var tab = e.target.closest(".spx-tab-item");
       if (!tab) return;
-      var items = this.querySelectorAll(".tab-item");
-      for (var i = 0; i < items.length; i++) items[i].classList.remove("active");
-      tab.classList.add("active");
+      var items = this.querySelectorAll(".spx-tab-item");
+      for (var i = 0; i < items.length; i++) items[i].classList.remove("spx-active");
+      tab.classList.add("spx-active");
       currentCategory = tab.getAttribute("data-category");
       fetchNews();
     });
 
-    document.getElementById("search-input").addEventListener("input", function () {
+    document.getElementById("spx-search-input").addEventListener("input", function () {
       clearTimeout(searchTimer);
       searchTimer = setTimeout(fetchNews, 300);
     });
 
-    var initKeyword = DQD.qs("q");
-    if (initKeyword) document.getElementById("search-input").value = initKeyword;
+    var initKeyword = spx_APP.qs("q");
+    if (initKeyword) document.getElementById("spx-search-input").value = initKeyword;
 
     fetchNews();
   </script>

@@ -5,88 +5,88 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>我的 - 懂球帝</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="css/spx.css">
 </head>
 <body>
-  <div class="dqd-app spx-24002120405">
-    <div id="top-bar"></div>
+  <div class="spx-dqd-app spx-24002120405">
+    <div id="spx-top-bar"></div>
 
-    <header class="page-head">
-      <h1 class="page-title">我的</h1>
-      <a class="page-head-right" href="login.html" id="auth-link">登录 / 注册</a>
+    <header class="spx-page-head">
+      <h1 class="spx-page-title">我的</h1>
+      <a class="spx-page-head-right" href="login.html" id="auth-link">登录 / 注册</a>
     </header>
 
-    <section class="profile-head">
-      <img class="profile-avatar" id="profile-avatar" src="图片素材/头像.jpg" alt="用户头像">
+    <section class="spx-profile-head">
+      <img class="spx-profile-avatar" id="spx-profile-avatar" src="images/头像.jpg" alt="用户头像">
       <div>
-        <p class="profile-name" id="profile-name">spx</p>
-        <p class="profile-desc" id="profile-desc">懂球帝 · 资深球迷</p>
+        <p class="spx-profile-name" id="spx-profile-name">spx</p>
+        <p class="spx-profile-desc" id="spx-profile-desc">懂球帝 · 资深球迷</p>
       </div>
     </section>
 
-    <section class="profile-stats">
-      <div class="profile-stat">
+    <section class="spx-profile-stats">
+      <div class="spx-profile-stat">
         <strong id="stat-predict">0</strong>
         <span>我的预测</span>
       </div>
-      <div class="profile-stat">
+      <div class="spx-profile-stat">
         <strong id="stat-hit">0</strong>
         <span>命中场次</span>
       </div>
-      <div class="profile-stat">
+      <div class="spx-profile-stat">
         <strong id="stat-points">0</strong>
         <span>我的积分</span>
       </div>
     </section>
 
-    <section class="profile-menu">
-      <a class="profile-menu-item" href="predict.html">
-        <span class="profile-menu-icon">🎯</span>我的预测
-        <span class="profile-menu-arrow">&#8250;</span>
+    <section class="spx-profile-menu">
+      <a class="spx-profile-menu-item" href="predict.html">
+        <span class="spx-profile-menu-icon">🎯</span>我的预测
+        <span class="spx-profile-menu-arrow">&#8250;</span>
       </a>
-      <a class="profile-menu-item" href="team.html?id=4">
-        <span class="profile-menu-icon">🛡️</span>关注的球队
-        <span class="profile-menu-arrow">&#8250;</span>
+      <a class="spx-profile-menu-item" href="team.html?id=4">
+        <span class="spx-profile-menu-icon">🛡️</span>关注的球队
+        <span class="spx-profile-menu-arrow">&#8250;</span>
       </a>
-      <a class="profile-menu-item" href="news.html">
-        <span class="profile-menu-icon">📰</span>我的收藏
-        <span class="profile-menu-arrow">&#8250;</span>
+      <a class="spx-profile-menu-item" href="news.html">
+        <span class="spx-profile-menu-icon">📰</span>我的收藏
+        <span class="spx-profile-menu-arrow">&#8250;</span>
       </a>
-      <a class="profile-menu-item" href="data.html">
-        <span class="profile-menu-icon">📊</span>数据偏好
-        <span class="profile-menu-arrow">&#8250;</span>
+      <a class="spx-profile-menu-item" href="data.html">
+        <span class="spx-profile-menu-icon">📊</span>数据偏好
+        <span class="spx-profile-menu-arrow">&#8250;</span>
       </a>
-      <a class="profile-menu-item" href="javascript:void(0)" id="about-item">
-        <span class="profile-menu-icon">ℹ️</span>关于项目
-        <span class="profile-menu-arrow">&#8250;</span>
+      <a class="spx-profile-menu-item" href="javascript:void(0)" id="about-item">
+        <span class="spx-profile-menu-icon">ℹ️</span>关于项目
+        <span class="spx-profile-menu-arrow">&#8250;</span>
       </a>
     </section>
 
     <div style="padding: 6px 14px 20px;">
-      <button class="btn-ghost" id="logout-btn" type="button">退出登录</button>
+      <button class="spx-btn-ghost" id="logout-btn" type="button">退出登录</button>
     </div>
 
-    <div id="bottom-nav"></div>
+    <div id="spx-bottom-nav"></div>
   </div>
 
   <script src="js/data.js"></script>
   <script src="js/app.js"></script>
   <script>
-    DQD.init("profile");
+    spx_APP.init("profile", { simple: true });
 
     function renderProfile() {
-      var user = DQD.getUser() || DQD.data.user;
-      var logged = DQD.isLogged();
-      var predictions = DQD.getPredictions();
+      var user = spx_APP.getUser() || spx_APP.data.user;
+      var logged = spx_APP.isLogged();
+      var predictions = spx_APP.getPredictions();
       var hits = predictions.filter(function (item) { return item.result === "命中"; }).length;
 
-      document.getElementById("profile-avatar").src = logged
-        ? (user.avatar || "图片素材/头像.jpg")
-        : "图片素材/头像.jpg";
-      document.getElementById("profile-name").textContent = logged
+      document.getElementById("spx-profile-avatar").src = logged
+        ? (user.avatar || "images/头像.jpg")
+        : "images/头像.jpg";
+      document.getElementById("spx-profile-name").textContent = logged
         ? (user.nickname || user.username)
         : "未登录";
-      document.getElementById("profile-desc").textContent = logged
+      document.getElementById("spx-profile-desc").textContent = logged
         ? "懂球帝 · LV" + (user.level || 1) + " 资深球迷"
         : "登录后可同步预测记录与个人数据";
       document.getElementById("auth-link").textContent = logged ? "切换账号" : "登录 / 注册";
@@ -104,9 +104,9 @@
     }
 
     document.getElementById("logout-btn").addEventListener("click", function () {
-      if (DQD.isLogged()) {
-        DQD.logout();
-        DQD.toast("已退出登录");
+      if (spx_APP.isLogged()) {
+        spx_APP.logout();
+        spx_APP.toast("已退出登录");
         renderProfile();
       } else {
         location.href = "login.html";
@@ -114,7 +114,7 @@
     });
 
     document.getElementById("about-item").addEventListener("click", function () {
-      DQD.toast("懂球帝移动端网站 · 学号 24002120405 · spx");
+      spx_APP.toast("懂球帝移动端网站 · 学号 24002120405 · spx");
     });
 
     renderProfile();

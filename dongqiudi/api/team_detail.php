@@ -13,7 +13,7 @@ if ($id <= 0) {
     jsonFail('缺少球队 id');
 }
 
-$stmt = db()->prepare('SELECT * FROM teams WHERE id = :id LIMIT 1');
+$stmt = db()->prepare('SELECT * FROM spx_teams WHERE id = :id LIMIT 1');
 $stmt->execute(array(':id' => $id));
 $row = $stmt->fetch();
 

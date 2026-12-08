@@ -42,7 +42,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 
-    $check = $db->prepare('SELECT id FROM users WHERE username = :username AND id <> :id LIMIT 1');
+    $check = $db->prepare('SELECT id FROM spx_users WHERE username = :username AND id <> :id LIMIT 1');
     $check->execute(array(':username' => $username, ':id' => $id));
     if ($check->fetch()) {
         set_flash('该用户名已被占用');
@@ -61,7 +61,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($id > 0) {
         if ($password !== '') {
             $stmt = $db->prepare(
-                'UPDATE users SET username = :username, nickname = :nickname, level = :level,
+                'UPDATE spx_users SET username = :username, nickname = :nickname, level = :level,
                  is_admin = :is_admin, password = :password WHERE id = :id'
             );
             $stmt->execute(array(
@@ -70,7 +70,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ));
         } else {
             $stmt = $db->prepare(
-                'UPDATE users SET username = :username, nickname = :nickname,
+                'UPDATE spx_users SET username = :username, nickname = :nickname,
                  level = :level, is_admin = :is_admin WHERE id = :id'
             );
             $stmt->execute(array(
@@ -81,14 +81,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         set_flash('用户已更新');
     } else {
         $stmt = $db->prepare(
-            'INSERT INTO users (username, password, nickname, avatar, level, is_admin)
+            'INSERT INTO spx_users (username, password, nickname, avatar, level, is_admin)
              VALUES (:username, :password, :nickname, :avatar, :level, :is_admin)'
         );
         $stmt->execute(array(
             ':username' => $username,
             ':password' => hash('sha256', $password),
             ':nickname' => $nickname,
-            ':avatar'   => '图片素材/头像.jpg',
+            ':avatar'   => 'images/头像.jpg',
             ':level'    => $level,
             ':is_admin' => $isAdmin,
         ));
@@ -101,8 +101,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 /* ---------- 删除用户 ---------- */
 if ($action === 'delete' && $id > 0 && $id !== (int) $me['id']) {
-    $db->prepare('DELETE FROM predictions WHERE user_id = :id')->execute(array(':id' => $id));
-    $stmt = $db->prepare('DELETE FROM users WHERE id = :id AND is_admin = 0');
+    $db->prepare('DELETE FROM spx_predictions WHERE user_id = :id')->execute(array(':id' => $id));
+    $stmt = $db->prepare('DELETE FROM spx_users WHERE id = :id AND is_admin = 0');
     $stmt->execute(array(':id' => $id));
     set_flash('用户已删除');
     header('Location: users.php');
@@ -111,7 +111,7 @@ if ($action === 'delete' && $id > 0 && $id !== (int) $me['id']) {
 
 /* ---------- 切换管理员 ---------- */
 if ($action === 'toggle' && $id > 0 && $id !== (int) $me['id']) {
-    $stmt = $db->prepare('UPDATE users SET is_admin = 1 - is_admin WHERE id = :id');
+    $stmt = $db->prepare('UPDATE spx_users SET is_admin = 1 - is_admin WHERE id = :id');
     $stmt->execute(array(':id' => $id));
     set_flash('用户角色已更新');
     header('Location: users.php');
@@ -120,7 +120,7 @@ if ($action === 'toggle' && $id > 0 && $id !== (int) $me['id']) {
 
 /* ---------- 编辑数据 ---------- */
 if ($action === 'edit' && $id > 0) {
-    $stmt = $db->prepare('SELECT * FROM users WHERE id = :id LIMIT 1');
+    $stmt = $db->prepare('SELECT * FROM spx_users WHERE id = :id LIMIT 1');
     $stmt->execute(array(':id' => $id));
     $editing = $stmt->fetch();
 }
@@ -135,7 +135,7 @@ if ($keyword !== '') {
     $params[':kw2'] = $like;
 }
 
-$countStmt = $db->prepare('SELECT COUNT(*) FROM users u' . $where);
+$countStmt = $db->prepare('SELECT COUNT(*) FROM spx_users u' . $where);
 $countStmt->execute($params);
 $total = (int) $countStmt->fetchColumn();
 
@@ -147,8 +147,8 @@ $offset = ($page - 1) * $perPage;
 
 $stmt = $db->prepare(
     'SELECT u.id, u.username, u.nickname, u.level, u.is_admin, u.created_at,
-            (SELECT COUNT(*) FROM predictions p WHERE p.user_id = u.id) AS predict_count
-     FROM users u' . $where . ' ORDER BY u.id ASC LIMIT ' . $perPage . ' OFFSET ' . $offset
+            (SELECT COUNT(*) FROM spx_predictions p WHERE p.user_id = u.id) AS predict_count
+     FROM spx_users u' . $where . ' ORDER BY u.id ASC LIMIT ' . $perPage . ' OFFSET ' . $offset
 );
 $stmt->execute($params);
 $users = $stmt->fetchAll();
