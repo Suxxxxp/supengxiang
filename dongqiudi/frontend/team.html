@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<!-- 学号：24002120405  姓名：spx   时间：2026-12 -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="懂球帝我的主队，查看主队动态、赛程、球员与圈子">
+  <title>主队 - 懂球帝</title>
+  <link rel="stylesheet" href="css/spx.css">
+</head>
+<body>
+  <div class="spx-dqd-app spx-24002120405">
+    <div id="spx-top-bar"></div>
+
+    <main class="spx-team-main">
+      <nav class="spx-team-switcher" aria-label="我的主队列表">
+        <button class="spx-team-switch spx-active" type="button" data-team-name="中国足球">
+          <img src="images/国旗.png" alt="中国足球">
+        </button>
+        <button class="spx-team-switch" type="button" data-team-name="皇家马德里">
+          <span class="spx-team-switch-badge spx-real-badge">RM</span>
+        </button>
+        <button class="spx-team-switch" type="button" data-team-name="山东泰山">
+          <span class="spx-team-switch-badge spx-shandong-badge">TSFC</span>
+        </button>
+        <button class="spx-team-switch" type="button" data-team-name="大连英博">
+          <span class="spx-team-switch-badge spx-dalian-badge">DALIAN</span>
+        </button>
+        <span class="spx-team-switch-more">›</span>
+      </nav>
+
+      <nav class="spx-team-primary-tabs" aria-label="主队内容">
+        <button class="spx-active" type="button">动态</button><button type="button">赛程</button>
+        <button type="button">球员</button><button type="button">圈子</button><button type="button">资料</button>
+      </nav>
+      <nav class="spx-team-filter-tabs" aria-label="动态筛选">
+        <button class="spx-active" type="button">全部</button><button type="button">新闻</button>
+        <button type="button">帖子</button><button type="button">视频</button>
+        <button type="button">最新排序<span>⌄</span></button>
+      </nav>
+
+      <section class="spx-team-feed" aria-label="主队动态">
+        <article class="spx-team-post spx-team-post-featured">
+          <header class="spx-team-author">
+            <img src="images/头像.jpg" alt="望州山人">
+            <div><h2>望州山人</h2><p>毕尔巴鄂竞技巴斯克华裔球员</p></div>
+          </header>
+          <p class="spx-team-post-text">被问王钰栋转会传闻，中日德兰主帅图尔贝里笑言“走着瞧”<br>在率领中日德兰3-1战胜锡尔克<span class="spx-team-more-copy" hidden>堡之后，主教练在赛后发布会上回应了球员转会问题，并表示球队会专注于接下来的每一场比赛。</span><button class="spx-team-fulltext" type="button" data-spx-fulltext>...全文</button></p>
+          <img class="spx-team-post-cover" src="images/epl-action.jpg" alt="中日德兰主帅">
+          <footer class="spx-team-post-footer">
+            <a class="spx-team-topic" href="news.html"># 留洋球员动态 <span>›</span></a>
+            <div><span class="spx-team-comment">118</span><span class="spx-team-like"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 27H4V12h5v15ZM9 15l6-11c4 0 4 4 2 8h7c3 0 3 3 2 6l-2 7c-.5 2-2 2-4 2H9"/></svg>28</span></div>
+          </footer>
+        </article>
+
+        <article class="spx-team-post spx-team-post-compact">
+          <a href="news-detail.html?id=1">
+            <h2>001关键球员：零封国足的印尼队长，今夜重返老东家威尼斯</h2>
+            <img src="images/epl-crowd.jpg" alt="印尼队长">
+          </a>
+          <footer><span class="spx-team-comment">1</span></footer>
+        </article>
+
+        <article class="spx-team-ad">
+          <h2>【官方正品】REDMINote17 5G手机红...</h2>
+          <span>广告</span>
+        </article>
+      </section>
+    </main>
+
+    <div id="spx-bottom-nav"></div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      spx_APP.init("team", { type: "team" });
+
+      function spx_activate(button) {
+        var siblings = button.parentElement.querySelectorAll("button");
+        for (var i = 0; i < siblings.length; i++) siblings[i].classList.remove("spx-active");
+        button.classList.add("spx-active");
+      }
+
+      document.querySelector(".spx-team-main").addEventListener("click", function (event) {
+        var primary = event.target.closest(".spx-team-primary-tabs button");
+        var filter = event.target.closest(".spx-team-filter-tabs button");
+        var team = event.target.closest(".spx-team-switch");
+        var fulltext = event.target.closest("[data-spx-fulltext]");
+        if (primary) {
+          spx_activate(primary);
+          if (primary.textContent !== "动态") spx_APP.toast(primary.textContent + "频道");
+        }
+        if (filter) spx_activate(filter);
+        if (team) {
+          spx_activate(team);
+          spx_APP.toast("已切换至" + team.getAttribute("data-team-name"));
+        }
+        if (fulltext) {
+          var copy = fulltext.parentElement.querySelector(".spx-team-more-copy");
+          copy.hidden = !copy.hidden;
+          fulltext.textContent = copy.hidden ? "...全文" : "收起";
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

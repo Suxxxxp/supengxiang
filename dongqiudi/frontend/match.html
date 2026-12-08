@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<!-- 学号：24002120405  姓名：spx   时间：2026-12 -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>比赛 - 懂球帝</title>
+  <link rel="stylesheet" href="css/spx.css">
+</head>
+<body>
+  <div class="spx-dqd-app spx-24002120405">
+    <div id="spx-top-bar"></div>
+
+    <header class="spx-page-head">
+      <h1 class="spx-page-title">比赛</h1>
+      <a class="spx-page-head-right" href="data.html">积分榜 &gt;</a>
+    </header>
+
+    <div class="spx-tab-bar" id="match-tabs">
+      <span class="spx-tab-item spx-active" data-filter="all">全部</span>
+      <span class="spx-tab-item" data-filter="live">进行中</span>
+      <span class="spx-tab-item" data-filter="finished">已结束</span>
+      <span class="spx-tab-item" data-filter="upcoming">未开始</span>
+    </div>
+
+    <div id="match-list"></div>
+
+    <div id="spx-bottom-nav"></div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    spx_APP.init("match", { simple: true });
+
+    var STATUS_TEXT = { live: "进行中", finished: "已结束", upcoming: "未开始" };
+    var allMatches = spx_APP.data.matches.slice();
+    var currentFilter = "all";
+
+    function renderRow(m) {
+      var home = spx_APP.team(m.homeId);
+      var away = spx_APP.team(m.awayId);
+      var score;
+      if (m.status === "upcoming") {
+        score = '<span class="spx-match-score"><span class="spx-match-score-time">' +
+          m.date + " " + m.time.slice(11) + "</span></span>";
+      } else {
+        score = '<span class="spx-match-score' + (m.status === "live" ? " spx-match-score-live" : "") + '">' +
+          m.homeScore + " - " + m.awayScore +
+          (m.status === "live" ? "<small>" + m.minute + "</small>" : "") +
+          "</span>";
+      }
+      return (
+        '<div class="spx-match-row">' +
+        '  <a class="spx-match-team" href="team.html?id=' + home.id + '">' +
+        spx_APP.logoHtml(home) + "<span>" + spx_APP.escapeHtml(home.name) + "</span>" +
+        "  </a>" +
+        score +
+        '  <a class="spx-match-team spx-match-team-away" href="team.html?id=' + away.id + '">' +
+        spx_APP.logoHtml(away) + "<span>" + spx_APP.escapeHtml(away.name) + "</span>" +
+        "  </a>" +
+        "</div>"
+      );
+    }
+
+    function renderList(filter) {
+      var list = allMatches;
+      if (filter !== "all") {
+        list = list.filter(function (m) { return m.status === filter; });
+      }
+      if (!list.length) {
+        document.getElementById("match-list").innerHTML =
+          '<div class="spx-empty"><span class="spx-empty-icon">⚽</span>暂无相关比赛</div>';
+        return;
+      }
+      var groups = [];
+      var index = {};
+      list.forEach(function (m) {
+        var key = m.league + "|" + m.round + "|" + m.status;
+        if (!(key in index)) {
+          index[key] = groups.length;
+          groups.push({ league: m.league, round: m.round, status: m.status, matches: [] });
+        }
+        groups[index[key]].matches.push(m);
+      });
+
+      var html = groups.map(function (group) {
+        return '<section class="spx-match-group">' +
+          '  <div class="spx-match-group-head">' +
+          '    <span>' + group.league + " " + group.round + "</span>" +
+          '    <span' + (group.status === "live" ? ' class="spx-match-group-live"' : "") + ">" +
+          STATUS_TEXT[group.status] + "</span>" +
+          "  </div>" + group.matches.map(renderRow).join("") + "</section>";
+      }).join("");
+      document.getElementById("match-list").innerHTML = html;
+    }
+
+    document.getElementById("match-tabs").addEventListener("click", function (e) {
+      var tab = e.target.closest(".spx-tab-item");
+      if (!tab) return;
+      var items = this.querySelectorAll(".spx-tab-item");
+      for (var i = 0; i < items.length; i++) items[i].classList.remove("spx-active");
+      tab.classList.add("spx-active");
+      currentFilter = tab.getAttribute("data-filter");
+      renderList(currentFilter);
+    });
+
+    renderList("all");
+
+    /* 接口优先：GET api/matches.php，失败时保留本地数据 */
+    spx_APP.loadMatches("all").then(function (list) {
+      allMatches = list;
+      renderList(currentFilter);
+    });
+  </script>
+</body>
+</html>

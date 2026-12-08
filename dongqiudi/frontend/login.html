@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<!-- 学号：24002120405  姓名：spx   时间：2026-12 -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>登录 / 注册 - 懂球帝</title>
+  <link rel="stylesheet" href="css/spx.css">
+</head>
+<body>
+  <div class="spx-dqd-app spx-24002120405">
+    <header class="spx-page-head">
+      <a class="spx-page-back" href="index.html" aria-label="返回首页">&#8249;</a>
+      <h1 class="spx-page-title">账号</h1>
+      <a class="spx-page-head-right" href="index.html">首页</a>
+    </header>
+
+    <section class="spx-auth-wrap">
+      <div class="spx-auth-brand">
+        <span class="spx-auth-brand-logo">⚽</span>
+        <h2 class="spx-auth-brand-name">懂球帝</h2>
+        <p class="spx-auth-brand-slogan">足球资讯 · 实时比分 · 比分预测</p>
+      </div>
+
+      <div class="spx-auth-tabs">
+        <span class="spx-auth-tab spx-active" data-form="login">登录</span>
+        <span class="spx-auth-tab" data-form="register">注册</span>
+      </div>
+
+      <form class="spx-auth-form spx-active" id="form-login">
+        <div class="spx-form-item">
+          <input class="spx-form-input" id="login-username" type="text" placeholder="用户名" autocomplete="username">
+        </div>
+        <div class="spx-form-item">
+          <input class="spx-form-input" id="login-password" type="password" placeholder="密码" autocomplete="current-password">
+        </div>
+        <button class="spx-btn-primary" type="submit">登录</button>
+      </form>
+
+      <form class="spx-auth-form" id="form-register">
+        <div class="spx-form-item">
+          <input class="spx-form-input" id="reg-nickname" type="text" placeholder="昵称">
+        </div>
+        <div class="spx-form-item">
+          <input class="spx-form-input" id="reg-username" type="text" placeholder="用户名（4-16 位）" autocomplete="username">
+        </div>
+        <div class="spx-form-item">
+          <input class="spx-form-input" id="reg-password" type="password" placeholder="密码（不少于 6 位）" autocomplete="new-password">
+        </div>
+        <div class="spx-form-item">
+          <input class="spx-form-input" id="reg-confirm" type="password" placeholder="确认密码" autocomplete="new-password">
+        </div>
+        <button class="spx-btn-primary" type="submit">注册并登录</button>
+      </form>
+
+      <p class="spx-auth-tip">
+        演示账号：spx / spx123456<br>
+        后台管理：admin / spx123456（需启动 PHP 服务）
+      </p>
+    </section>
+
+    <div id="spx-bottom-nav"></div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    spx_APP.init("profile", { simple: true, hideNav: true });
+
+    document.querySelector(".spx-auth-tabs").addEventListener("click", function (e) {
+      var tab = e.target.closest(".spx-auth-tab");
+      if (!tab) return;
+      var tabs = this.querySelectorAll(".spx-auth-tab");
+      for (var i = 0; i < tabs.length; i++) tabs[i].classList.remove("spx-active");
+      tab.classList.add("spx-active");
+      document.querySelectorAll(".spx-auth-form").forEach(function (form) {
+        form.classList.toggle("spx-active", form.id === "form-" + tab.getAttribute("data-form"));
+      });
+    });
+
+    function loginSuccess(user, tip) {
+      spx_APP.setUser(user);
+      spx_APP.toast(tip);
+      var redirect = spx_APP.qs("redirect");
+      if (!redirect || /^(https?:)?\/\//i.test(redirect) || redirect.indexOf("login.html") === 0) {
+        redirect = "profile.html";
+      }
+      setTimeout(function () {
+        location.href = redirect;
+      }, 700);
+    }
+
+    document.getElementById("form-login").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var username = document.getElementById("login-username").value.trim();
+      var password = document.getElementById("login-password").value;
+      if (!username || !password) {
+        spx_APP.toast("请输入用户名和密码");
+        return;
+      }
+      spx_APP.apiPost("auth.php", { action: "login", username: username, password: password })
+        .then(function (user) {
+          loginSuccess(user, "登录成功");
+        })
+        .catch(function () {
+          if (password.length < 6) {
+            spx_APP.toast("演示模式：密码至少 6 位");
+            return;
+          }
+          loginSuccess({
+            username: username,
+            nickname: username,
+            avatar: "images/头像.jpg",
+            level: 8
+          }, "接口未连接，已进入本地演示模式");
+        });
+    });
+
+    document.getElementById("form-register").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var nickname = document.getElementById("reg-nickname").value.trim();
+      var username = document.getElementById("reg-username").value.trim();
+      var password = document.getElementById("reg-password").value;
+      var confirm = document.getElementById("reg-confirm").value;
+
+      if (username.length < 4 || username.length > 16) {
+        spx_APP.toast("用户名需为 4-16 位");
+        return;
+      }
+      if (password.length < 6) {
+        spx_APP.toast("密码不少于 6 位");
+        return;
+      }
+      if (password !== confirm) {
+        spx_APP.toast("两次输入的密码不一致");
+        return;
+      }
+      spx_APP.apiPost("auth.php", {
+        action: "register",
+        username: username,
+        password: password,
+        nickname: nickname || username
+      })
+        .then(function (user) {
+          loginSuccess(user, "注册成功，欢迎加入懂球帝");
+        })
+        .catch(function () {
+          loginSuccess({
+            username: username,
+            nickname: nickname || username,
+            avatar: "images/头像.jpg",
+            level: 1
+          }, "接口未连接，已进入本地演示模式");
+        });
+    });
+  </script>
+</body>
+</html>

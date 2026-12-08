@@ -1,0 +1,14 @@
+{
+  "name": "spx-dqd-llm-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "懂球帝 LLM 应用：根目录运行脚本，一键启动 Express 中间层",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "postinstall": "npm --prefix backend install",
+    "start": "node backend/server.js",
+    "dev": "node --watch backend/server.js"
+  }
+}

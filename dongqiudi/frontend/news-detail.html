@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<!-- 学号：24002120405  姓名：spx   时间：2026-12 -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>资讯详情 - 懂球帝</title>
+  <link rel="stylesheet" href="css/spx.css">
+</head>
+<body>
+  <div class="spx-dqd-app spx-24002120405">
+    <header class="spx-page-head">
+      <a class="spx-page-back" href="javascript:history.back()" aria-label="返回">&#8249;</a>
+      <h1 class="spx-page-title">资讯详情</h1>
+      <a class="spx-page-head-right" href="news.html">更多</a>
+    </header>
+
+    <article class="spx-article" id="spx-article">
+      <div class="spx-empty">加载中...</div>
+    </article>
+
+    <div id="spx-bottom-nav"></div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      spx_APP.init("news", { simple: true });
+      var spx_currentNews = null;
+
+      function spx_aiBuildPrompt(title, content) {
+        return "你是一名专业足球编辑，请用 2～3 句话概括下面这篇足球资讯，要求客观、简洁，" +
+          "突出关键比分、胜负关系与赛事影响，不要添加标题：\n标题：" + title + "\n正文：" + content;
+      }
+
+      function spx_aiRenderSuccess(box, btn, text) {
+        box.className = "spx-ai-summary-box";
+        box.innerHTML = '<div class="spx-ai-summary-label">AI 摘要</div><p>' +
+          spx_APP.escapeHtml(text).replace(/\n/g, "<br>") + "</p>";
+        btn.disabled = false;
+        btn.textContent = "重新生成";
+      }
+
+      function spx_aiRenderError(box, btn, msg) {
+        box.className = "spx-ai-summary-box spx-ai-summary-error";
+        box.innerHTML = '<div class="spx-ai-summary-label">AI 摘要</div><p>' + spx_APP.escapeHtml(msg) + "</p>";
+        btn.disabled = false;
+        btn.textContent = "AI 智能摘要";
+      }
+
+      function spx_aiDirectSummarize(prompt, onOk, onErr) {
+        fetch("https://text.pollinations.ai/", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ messages: [{ role: "user", content: prompt }], model: "openai" })
+        }).then(function (response) { return response.text(); })
+          .then(function (text) {
+            if (text && text.trim()) onOk(text.trim());
+            else onErr("AI 未返回有效摘要");
+          })
+          .catch(function () { onErr("AI 服务暂不可用，请稍后重试"); });
+      }
+
+      function spx_aiSummarize() {
+        if (!spx_currentNews) return;
+        var btn = document.getElementById("spx-ai-summary-btn");
+        var box = document.getElementById("spx-ai-summary-box");
+        if (!btn || !box || btn.disabled) return;
+        btn.disabled = true;
+        btn.textContent = "AI 生成中...";
+        box.hidden = false;
+        box.className = "spx-ai-summary-box spx-ai-summary-loading";
+        box.innerHTML = '<span class="spx-ai-summary-dot"></span> 正在调用 AI 生成摘要，请稍候...';
+
+        var title = spx_currentNews.title || "";
+        var content = Array.isArray(spx_currentNews.content)
+          ? spx_currentNews.content.join("\n") : (spx_currentNews.content || "");
+        if (content.length > 4000) content = content.slice(0, 4000) + "……";
+        var prompt = spx_aiBuildPrompt(title, content);
+        function spx_onOk(text) { spx_aiRenderSuccess(box, btn, text); }
+        function spx_onErr(msg) { spx_aiRenderError(box, btn, msg); }
+
+        fetch("api/spx_llm.php", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ title: title, content: content })
+        }).then(function (response) { return response.json(); })
+          .then(function (res) {
+            if (res && res.code === 0 && res.data && res.data.summary) spx_onOk(res.data.summary);
+            else spx_aiDirectSummarize(prompt, spx_onOk, spx_onErr);
+          })
+          .catch(function () { spx_aiDirectSummarize(prompt, spx_onOk, spx_onErr); });
+      }
+
+      function spx_renderArticle(item) {
+        spx_currentNews = item;
+        document.title = item.title + " - 懂球帝";
+        var cover = item.cover
+          ? '<img class="spx-article-cover" src="' + item.cover + '" alt="' + spx_APP.escapeHtml(item.title) + '">'
+          : "";
+        var tags = (item.tags || []).map(function (tag) {
+          return '<span class="spx-article-tag"># ' + spx_APP.escapeHtml(tag) + "</span>";
+        }).join("");
+        var related = spx_APP.data.news.filter(function (news) {
+          return news.id !== item.id;
+        }).slice(0, 3).map(function (news) {
+          return '<a class="spx-news-item" href="news-detail.html?id=' + news.id + '">' +
+            '<div class="spx-news-left"><p class="spx-news-title">' + spx_APP.escapeHtml(news.title) + '</p>' +
+            '<div class="spx-news-meta"><span class="spx-news-tag"># ' + spx_APP.escapeHtml(news.category) + '</span></div></div>' +
+            '<img class="spx-news-thumb" src="' + news.cover + '" alt="' + spx_APP.escapeHtml(news.title) + '"></a>';
+        }).join("");
+
+        document.getElementById("spx-article").innerHTML =
+          '<div class="spx-article-head"><h2 class="spx-article-title">' + spx_APP.escapeHtml(item.title) + '</h2>' +
+          '<div class="spx-article-meta"><span>' + spx_APP.escapeHtml(item.category) + '</span><span>' +
+          spx_APP.escapeHtml(item.time) + '</span><span>阅读 ' + spx_APP.formatViews(item.views) + '</span></div></div>' +
+          cover + '<div class="spx-ai-bar"><button type="button" class="spx-ai-summary-btn" id="spx-ai-summary-btn">AI 智能摘要</button></div>' +
+          '<div class="spx-ai-summary-box" id="spx-ai-summary-box" hidden></div><div class="spx-article-body">' +
+          item.content.map(function (paragraph) { return "<p>" + spx_APP.escapeHtml(paragraph) + "</p>"; }).join("") +
+          '</div><div class="spx-article-tags">' + tags + '</div><div class="spx-related-title">相关阅读</div>' +
+          '<div class="spx-list-block">' + related + "</div>";
+      }
+
+      document.getElementById("spx-article").addEventListener("click", function (event) {
+        if (event.target && event.target.id === "spx-ai-summary-btn") spx_aiSummarize();
+      });
+
+      var spx_id = Number(spx_APP.qs("id")) || 1;
+      spx_APP.apiGet("news_detail.php", { id: spx_id }).then(function (data) {
+        if (!data || !data.id) throw new Error("empty");
+        spx_renderArticle(data);
+      }).catch(function () {
+        spx_renderArticle(spx_APP.news(spx_id) || spx_APP.data.news[0]);
+      });
+    })();
+  </script>
+</body>
+</html>

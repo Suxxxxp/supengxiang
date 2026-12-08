@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<!-- 学号：24002120405  姓名：spx   时间：2026-12 -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="懂球帝足球数据，查看联赛积分、球员榜、球队榜与赛程">
+  <title>数据 - 懂球帝</title>
+  <link rel="stylesheet" href="css/spx.css">
+</head>
+<body>
+  <div class="spx-dqd-app spx-24002120405">
+    <div id="spx-top-bar"></div>
+
+    <main class="spx-data-main">
+      <nav class="spx-league-tabs" id="spx-league-tabs" aria-label="联赛">
+        <button class="spx-active" type="button" data-league="英超">英超</button>
+        <button type="button" data-league="西甲">西甲</button>
+        <button type="button" data-league="意甲">意甲</button>
+        <button type="button" data-league="德甲">德甲</button>
+        <button type="button" data-league="法甲">法甲</button>
+        <button type="button" data-league="中超">中超</button>
+        <button class="spx-league-expand" type="button" aria-label="展开联赛">⌄</button>
+      </nav>
+
+      <section class="spx-standing-panel">
+        <header class="spx-standing-head">
+          <button class="spx-season-button" type="button">26/27 <span>⌄</span></button>
+          <nav class="spx-standing-tabs" aria-label="数据类型">
+            <button class="spx-active" type="button">积分</button><button type="button">球员榜</button>
+            <button type="button">球队榜</button><button type="button">赛程</button><button type="button">历史</button>
+          </nav>
+        </header>
+        <h1 class="spx-standing-league" id="spx-standing-league">联赛</h1>
+        <div class="spx-standing-table-wrap">
+          <table class="spx-standing-table">
+            <colgroup><col class="spx-standing-team-col"><col><col><col><col><col><col></colgroup>
+            <thead><tr><th>球队</th><th>赛</th><th>胜</th><th>平</th><th>负</th><th>进/失</th><th>积分</th></tr></thead>
+            <tbody id="spx-standing-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <div id="spx-bottom-nav"></div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      spx_APP.init("data", { type: "data" });
+
+      var spx_currentLeague = "英超";
+      var spx_requestToken = 0;
+      var spx_demoStandings = {
+        英超: [
+          { name: "阿森纳", badge: "ARS", color: "#d82332", played: 14, win: 9, draw: 4, loss: 1, goals: "21/11", points: 31 },
+          { name: "曼城", badge: "MCI", color: "#6cabdd", played: 14, win: 8, draw: 3, loss: 3, goals: "27/17", points: 27 },
+          { name: "利物浦", badge: "LIV", color: "#c8102e", played: 14, win: 7, draw: 4, loss: 3, goals: "21/15", points: 25 },
+          { name: "布莱顿", badge: "BHA", color: "#1767ad", played: 14, win: 7, draw: 3, loss: 4, goals: "26/10", points: 24 },
+          { name: "利兹联", logo: "images/利兹联队标.jpg", played: 14, win: 6, draw: 5, loss: 3, goals: "19/12", points: 23 },
+          { name: "布伦特福德", badge: "BRE", color: "#e30613", played: 14, win: 5, draw: 7, loss: 2, goals: "26/13", points: 22 },
+          { name: "切尔西", badge: "CHE", color: "#034694", played: 14, win: 7, draw: 1, loss: 6, goals: "27/24", points: 22 },
+          { name: "伯恩茅斯", badge: "BOU", color: "#b50e12", played: 14, win: 6, draw: 4, loss: 4, goals: "20/17", points: 22 },
+          { name: "赫尔城", badge: "HUL", color: "#f59a23", played: 14, win: 5, draw: 6, loss: 3, goals: "19/14", points: 21 },
+          { name: "托特纳姆热刺", badge: "TOT", color: "#132257", played: 14, win: 5, draw: 5, loss: 4, goals: "16/13", points: 20 },
+          { name: "曼联", logo: "images/曼联队标.jpg", played: 14, win: 5, draw: 4, loss: 5, goals: "19/21", points: 19 },
+          { name: "纽卡斯尔联", badge: "NEW", color: "#333333", played: 14, win: 5, draw: 3, loss: 6, goals: "18/20", points: 18 }
+        ]
+      };
+
+      function spx_convertRows(rows) {
+        return rows.map(function (row) {
+          var team = spx_APP.team(row.teamId);
+          return {
+            name: team.name,
+            logo: team.logo,
+            badge: team.name.slice(0, 1),
+            color: "#3c8b68",
+            played: row.played,
+            win: row.win,
+            draw: row.draw,
+            loss: row.loss,
+            goals: row.goalsFor + "/" + row.goalsAgainst,
+            points: row.points
+          };
+        });
+      }
+
+      function spx_badge(row) {
+        if (row.logo) return '<img src="' + row.logo + '" alt="' + spx_APP.escapeHtml(row.name) + '">';
+        return '<span class="spx-standing-badge" style="--spx-crest:' + row.color + '">' + spx_APP.escapeHtml(row.badge || row.name.slice(0, 1)) + '</span>';
+      }
+
+      function spx_renderStanding(rows) {
+        if (!rows.length) {
+          document.getElementById("spx-standing-body").innerHTML = '<tr><td colspan="8" class="spx-standing-empty">暂无联赛数据</td></tr>';
+          return;
+        }
+        document.getElementById("spx-standing-body").innerHTML = rows.map(function (row, index) {
+          var zoneClass = index < 4 ? "spx-zone-champions" : (index === 4 ? "spx-zone-europa" : "");
+          var zone = index === 0 ? '<span class="spx-standing-zone">欧冠区</span>' : (index === 4 ? '<span class="spx-standing-zone">欧联区</span>' : "");
+          return '<tr class="' + zoneClass + '"><td><a class="spx-standing-team" href="team.html">' +
+            '<span class="spx-standing-rank">' + (index + 1) + '</span>' + spx_badge(row) +
+            '<span class="spx-standing-name">' + spx_APP.escapeHtml(row.name) + '</span></a></td>' +
+            '<td>' + row.played + '</td><td>' + row.win + '</td><td>' + row.draw + '</td><td>' + row.loss + '</td>' +
+            '<td>' + row.goals + '</td><td class="spx-standing-points">' + zone + row.points + '</td></tr>';
+        }).join("");
+      }
+
+      function spx_renderLeague(league) {
+        spx_currentLeague = league;
+        var token = ++spx_requestToken;
+        var localRows = spx_demoStandings[league] || spx_convertRows(spx_APP.data.standings[league] || []);
+        spx_renderStanding(localRows);
+        spx_APP.loadStandings(league).then(function (res) {
+          if (token !== spx_requestToken || !res || !res.standings) return;
+          if (!spx_demoStandings[league] || res.standings.length >= 10) {
+            spx_renderStanding(spx_convertRows(res.standings));
+          }
+        });
+      }
+
+      document.getElementById("spx-league-tabs").addEventListener("click", function (event) {
+        var tab = event.target.closest("[data-league]");
+        var expand = event.target.closest(".spx-league-expand");
+        if (expand) {
+          spx_APP.toast("更多联赛");
+          return;
+        }
+        if (!tab) return;
+        var tabs = this.querySelectorAll("[data-league]");
+        for (var i = 0; i < tabs.length; i++) tabs[i].classList.remove("spx-active");
+        tab.classList.add("spx-active");
+        spx_renderLeague(tab.getAttribute("data-league"));
+      });
+
+      document.querySelector(".spx-standing-tabs").addEventListener("click", function (event) {
+        var tab = event.target.closest("button");
+        if (!tab) return;
+        var tabs = this.querySelectorAll("button");
+        for (var i = 0; i < tabs.length; i++) tabs[i].classList.remove("spx-active");
+        tab.classList.add("spx-active");
+        if (tab.textContent !== "积分") spx_APP.toast(tab.textContent + "数据");
+      });
+
+      document.querySelector(".spx-season-button").addEventListener("click", function () {
+        spx_APP.toast("26/27 赛季");
+      });
+
+      spx_renderLeague("英超");
+    })();
+  </script>
+</body>
+</html>

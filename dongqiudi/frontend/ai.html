@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<!-- 学号：24002120405  姓名：spx  时间：2026-12 -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="懂球帝 AI 评论分析：把球迷评论转换为结构化 JSON">
+  <title>AI 评论分析 - 懂球帝</title>
+  <link rel="stylesheet" href="css/spx.css">
+</head>
+<body>
+  <div class="spx-dqd-app spx-24002120405">
+    <header class="spx-ai-head">
+      <a class="spx-ai-back" href="index.html" aria-label="返回首页">‹</a>
+      <div class="spx-ai-head-copy">
+        <h1>AI 评论分析</h1>
+        <p>Harness Engineering · 结构化 JSON 输出</p>
+      </div>
+      <span class="spx-ai-mode" id="spx-ai-mode">检测中</span>
+    </header>
+
+    <main class="spx-ai-main">
+      <section class="spx-ai-card spx-ai-intro">
+        <h2>把一条球迷评论变成结构化数据</h2>
+        <p>后端调用大模型并做 JSON 解析、字段校验与失败重试，前端只负责展示，密钥不进入浏览器。</p>
+      </section>
+
+      <section class="spx-ai-card" aria-labelledby="spx-ai-input-title">
+        <div class="spx-ai-card-head">
+          <h2 id="spx-ai-input-title">评论输入</h2>
+          <span class="spx-ai-count" id="spx-ai-count">0 / 1000</span>
+        </div>
+        <label class="spx-ai-label" for="spx-ai-input">粘贴或输入一条足球评论</label>
+        <textarea class="spx-ai-textarea" id="spx-ai-input" maxlength="1000"
+          placeholder="例如：这场球战术太保守了，下半场换人也不及时，看得人着急。"></textarea>
+
+        <div class="spx-ai-samples" id="spx-ai-samples">
+          <button type="button" data-spx-ai-sample="negative">负面示例</button>
+          <button type="button" data-spx-ai-sample="positive">正面示例</button>
+          <button type="button" data-spx-ai-sample="irony">反讽示例</button>
+        </div>
+
+        <div class="spx-ai-actions">
+          <button class="spx-ai-submit" id="spx-ai-submit" type="button">开始分析</button>
+          <button class="spx-ai-stop" id="spx-ai-stop" type="button" hidden>停止</button>
+        </div>
+        <p class="spx-ai-tip">Enter 分析 · Shift + Enter 换行</p>
+      </section>
+
+      <section class="spx-ai-card spx-ai-status" id="spx-ai-status" hidden>
+        <span class="spx-ai-spinner" aria-hidden="true"></span>
+        <span id="spx-ai-status-text">正在请求中间层并校验模型输出…</span>
+      </section>
+
+      <section class="spx-ai-card spx-ai-error" id="spx-ai-error" hidden></section>
+
+      <section class="spx-ai-card spx-ai-result" id="spx-ai-result" hidden aria-live="polite">
+        <div class="spx-ai-card-head">
+          <h2>分析结果</h2>
+          <span class="spx-ai-source" id="spx-ai-source"></span>
+        </div>
+
+        <div class="spx-ai-sentiment" id="spx-ai-sentiment">
+          <span class="spx-ai-sentiment-badge" id="spx-ai-sentiment-badge">中性</span>
+          <div class="spx-ai-confidence">
+            <div class="spx-ai-confidence-bar"><i id="spx-ai-confidence-fill"></i></div>
+            <span id="spx-ai-confidence-text">置信度 0%</span>
+          </div>
+        </div>
+
+        <dl class="spx-ai-fields">
+          <div class="spx-ai-field">
+            <dt>评论维度</dt>
+            <dd class="spx-ai-tags" id="spx-ai-aspects"></dd>
+          </div>
+          <div class="spx-ai-field">
+            <dt>实体识别</dt>
+            <dd class="spx-ai-entities" id="spx-ai-entities"></dd>
+          </div>
+          <div class="spx-ai-field">
+            <dt>一句话摘要</dt>
+            <dd id="spx-ai-summary"></dd>
+          </div>
+          <div class="spx-ai-field">
+            <dt>人工复核</dt>
+            <dd id="spx-ai-review"></dd>
+          </div>
+        </dl>
+
+        <div class="spx-ai-meta" id="spx-ai-meta"></div>
+
+        <details class="spx-ai-raw">
+          <summary>查看模型原始返回</summary>
+          <pre id="spx-ai-raw"></pre>
+        </details>
+      </section>
+
+      <section class="spx-ai-card" aria-labelledby="spx-ai-history-title">
+        <div class="spx-ai-card-head">
+          <h2 id="spx-ai-history-title">最近分析</h2>
+          <button class="spx-ai-refresh" id="spx-ai-refresh" type="button">刷新</button>
+        </div>
+        <div class="spx-ai-history" id="spx-ai-history">
+          <p class="spx-ai-empty">暂无记录</p>
+        </div>
+      </section>
+    </main>
+
+    <div id="spx-bottom-nav"></div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/ai.js"></script>
+</body>
+</html>

@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<!-- 学号：24002120405  姓名：spx   时间：2026-12 -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>预测 - 懂球帝</title>
+  <link rel="stylesheet" href="css/spx.css">
+</head>
+<body>
+  <div class="spx-dqd-app spx-24002120405">
+    <div id="spx-top-bar"></div>
+
+    <header class="spx-predict-top">
+      <button class="spx-avatar-button spx-predict-avatar" id="spx-predict-profile" type="button" data-spx-profile-open aria-label="打开我的" aria-expanded="false">
+        <img class="spx-top-bar-avatar" src="images/头像.jpg" alt="用户头像">
+      </button>
+      <nav class="spx-predict-channels" aria-label="预测频道">
+        <button class="spx-predict-channel spx-active" type="button" data-spx-predict-channel="predict">预测</button>
+        <button class="spx-predict-channel" type="button" data-spx-predict-channel="recommend">免费推荐</button>
+      </nav>
+    </header>
+
+    <main class="spx-predict-main">
+      <section class="spx-predict-live-section" aria-labelledby="spx-predict-live-title">
+        <div class="spx-predict-block-head">
+          <h1 class="spx-predict-block-title" id="spx-predict-live-title">热门专家直播</h1>
+          <button class="spx-predict-head-link" id="spx-predict-live-all" type="button">查看全部</button>
+        </div>
+        <div class="spx-predict-live-list">
+          <article class="spx-predict-live-card" tabindex="0" role="button" data-spx-predict-live-expert="红哥聊球" aria-label="进入红哥聊球直播间">
+            <div class="spx-predict-live-card-head">
+              <img class="spx-predict-live-avatar" src="images/live-expert-01.png" alt="红哥聊球">
+              <strong>红哥聊球</strong><span class="spx-predict-live-state">直播中</span>
+            </div>
+            <div class="spx-predict-live-score"><img src="images/live-team-01.png" alt=""><span>SHB岘港</span><b>0</b></div>
+            <div class="spx-predict-live-score"><img src="images/live-team-02.png" alt=""><span>越电信体工</span><b>1</b></div>
+          </article>
+          <article class="spx-predict-live-card" tabindex="0" role="button" data-spx-predict-live-expert="小二聊球" aria-label="进入小二聊球直播间">
+            <div class="spx-predict-live-card-head">
+              <img class="spx-predict-live-avatar" src="images/live-expert-02.png" alt="小二聊球">
+              <strong>小二聊球</strong><span class="spx-predict-live-state">直播中</span>
+            </div>
+            <div class="spx-predict-live-score"><img src="images/live-team-03.png" alt=""><span>索尔亚</span><b>1</b></div>
+            <div class="spx-predict-live-score"><img src="images/live-team-04.png" alt=""><span>库德里夫卡</span><b>0</b></div>
+          </article>
+        </div>
+      </section>
+
+      <nav class="spx-predict-services" aria-label="预测服务">
+        <button type="button" data-spx-service="红单会员"><img src="images/predict-service-01.png" alt=""><span>红单会员</span></button>
+        <button type="button" data-spx-service="大数据锦囊"><img src="images/predict-service-02.png" alt=""><span>大数据锦囊</span></button>
+        <button type="button" data-spx-service="每日一胆"><img src="images/predict-service-03.png" alt=""><span>每日一胆</span></button>
+        <button type="button" data-spx-service="免费专区"><img src="images/predict-service-04.png" alt=""><span>免费专区</span></button>
+        <button type="button" data-spx-service="万能卡"><img src="images/predict-service-05.png" alt=""><span>万能卡</span></button>
+      </nav>
+
+      <div class="spx-predict-tab-wrap">
+        <div class="spx-predict-tabs" role="tablist" aria-label="专家榜单分类">
+          <button class="spx-predict-tab" type="button" role="tab" aria-selected="false" data-spx-expert-tab="follow">关注</button>
+          <button class="spx-predict-tab spx-active" type="button" role="tab" aria-selected="true" data-spx-expert-tab="football">足球</button>
+          <button class="spx-predict-tab" type="button" role="tab" aria-selected="false" data-spx-expert-tab="basketball">篮球</button>
+        </div>
+      </div>
+
+      <div id="spx-expert-content">
+        <section class="spx-expert-section" aria-labelledby="spx-streak-title">
+          <h2 class="spx-expert-title" id="spx-streak-title">连红榜</h2>
+          <div class="spx-expert-grid">
+            <button class="spx-expert-item" type="button" data-spx-expert="中奖了"><img class="spx-expert-photo" src="images/expert-01.png" alt="中奖了"><span class="spx-expert-name">中奖了</span><span class="spx-expert-badge"><b>12</b><em>连红</em></span></button>
+            <button class="spx-expert-item" type="button" data-spx-expert="叶大富评球"><img class="spx-expert-photo" src="images/expert-02.png" alt="叶大富评球"><span class="spx-expert-name">叶大富评球</span><span class="spx-expert-badge"><b>9</b><em>连红</em></span></button>
+            <button class="spx-expert-item" type="button" data-spx-expert="景的侃球"><img class="spx-expert-photo" src="images/expert-03.png" alt="景的侃球"><span class="spx-expert-name">景的侃球</span><span class="spx-expert-badge"><b>8</b><em>连红</em></span></button>
+            <button class="spx-expert-item" type="button" data-spx-expert="巴乔侃球"><img class="spx-expert-photo" src="images/expert-04.png" alt="巴乔侃球"><span class="spx-expert-name">巴乔侃球</span><span class="spx-expert-badge"><b>7</b><em>连红</em></span></button>
+            <button class="spx-expert-item" type="button" data-spx-expert="团哥说球"><img class="spx-expert-photo" src="images/expert-05.png" alt="团哥说球"><span class="spx-expert-name">团哥说球</span><span class="spx-expert-badge"><b>7</b><em>连红</em></span></button>
+            <button class="spx-expert-item" type="button" data-spx-expert="金高照"><img class="spx-expert-photo" src="images/expert-06.png" alt="金高照"><span class="spx-expert-name">金高照</span><span class="spx-expert-badge"><b>7</b><em>连红</em></span></button>
+            <button class="spx-expert-item" type="button" data-spx-expert="诗人聊球"><img class="spx-expert-photo" src="images/expert-07.png" alt="诗人聊球"><span class="spx-expert-name">诗人聊球</span><span class="spx-expert-badge"><b>7</b><em>连红</em></span></button>
+            <button class="spx-expert-item" type="button" data-spx-expert="阿衡看球"><img class="spx-expert-photo" src="images/expert-08.png" alt="阿衡看球"><span class="spx-expert-name">阿衡看球</span><span class="spx-expert-badge"><b>6</b><em>连红</em></span></button>
+            <button class="spx-expert-item" type="button" data-spx-expert="梁大发"><img class="spx-expert-photo" src="images/expert-09.png" alt="梁大发"><span class="spx-expert-name">梁大发</span><span class="spx-expert-badge"><b>6</b><em>连红</em></span></button>
+            <button class="spx-expert-item" id="spx-more-experts" type="button"><span class="spx-expert-more-icon"><i></i><i></i><i></i></span><span class="spx-expert-name">更多专家</span></button>
+          </div>
+        </section>
+
+        <section class="spx-expert-section spx-hit-section" aria-labelledby="spx-hit-title">
+          <div class="spx-hit-head">
+            <h2 class="spx-expert-title" id="spx-hit-title">足球近期命中率排行榜</h2>
+            <button class="spx-hit-more" id="spx-hit-more" type="button">查看更多 <span>›</span></button>
+          </div>
+          <div class="spx-expert-grid">
+            <button class="spx-expert-item spx-hit-item" type="button" data-spx-expert="运哥看盘"><img class="spx-expert-photo" src="images/expert-10.png" alt="运哥看盘"><span class="spx-expert-name">运哥看盘</span><span class="spx-expert-badge"><b>90%</b><em>命中</em></span></button>
+            <button class="spx-expert-item spx-hit-item" type="button" data-spx-expert="阿豪侃球"><img class="spx-expert-photo" src="images/expert-11.png" alt="阿豪侃球"><span class="spx-expert-name">阿豪侃球</span><span class="spx-expert-badge"><b>80%</b><em>命中</em></span></button>
+            <button class="spx-expert-item spx-hit-item" type="button" data-spx-expert="康兰德"><img class="spx-expert-photo" src="images/expert-12.png" alt="康兰德"><span class="spx-expert-name">康兰德</span><span class="spx-expert-badge"><b>80%</b><em>命中</em></span></button>
+            <button class="spx-expert-item spx-hit-item" type="button" data-spx-expert="轩维"><img class="spx-expert-photo" src="images/expert-13.png" alt="轩维"><span class="spx-expert-name">轩维</span><span class="spx-expert-badge"><b>80%</b><em>命中</em></span></button>
+            <button class="spx-expert-item spx-hit-item" type="button" data-spx-expert="金鸿胜"><img class="spx-expert-photo" src="images/expert-14.png" alt="金鸿胜"><span class="spx-expert-name">金鸿胜</span><span class="spx-expert-badge"><b>80%</b><em>命中</em></span></button>
+            <button class="spx-expert-item spx-hit-item" type="button" data-spx-expert="张三丰玄学"><img class="spx-expert-photo" src="images/expert-15.png" alt="张三丰玄学"><span class="spx-expert-name">张三丰玄学</span><span class="spx-expert-badge"><b>70%</b><em>命中</em></span></button>
+            <button class="spx-expert-item spx-hit-item" type="button" data-spx-expert="橙子竞猜"><img class="spx-expert-photo" src="images/expert-16.png" alt="橙子竞猜"><span class="spx-expert-name">橙子竞猜</span><span class="spx-expert-badge"><b>70%</b><em>命中</em></span></button>
+            <button class="spx-expert-item spx-hit-item" type="button" data-spx-expert="朗川"><img class="spx-expert-photo" src="images/expert-17.png" alt="朗川"><span class="spx-expert-name">朗川</span><span class="spx-expert-badge"><b>70%</b><em>命中</em></span></button>
+            <button class="spx-expert-item spx-hit-item" type="button" data-spx-expert="胜利荐彩"><img class="spx-expert-photo" src="images/expert-18.png" alt="胜利荐彩"><span class="spx-expert-name">胜利荐彩</span><span class="spx-expert-badge"><b>70%</b><em>命中</em></span></button>
+            <button class="spx-expert-item spx-hit-item" id="spx-my-predict" type="button"><span class="spx-my-predict-icon">我的</span><span class="spx-expert-name">梁导讲球</span></button>
+          </div>
+        </section>
+      </div>
+      <div class="spx-predict-empty" id="spx-expert-empty" hidden></div>
+    </main>
+
+    <div class="spx-predict-panel-layer" id="spx-predict-panel" aria-hidden="true">
+      <button class="spx-predict-panel-mask" id="spx-predict-panel-mask" type="button" aria-label="关闭我的预测"></button>
+      <section class="spx-predict-panel" role="dialog" aria-modal="true" aria-labelledby="spx-predict-panel-title">
+        <header class="spx-predict-panel-head">
+          <h2 id="spx-predict-panel-title">我的预测</h2>
+          <button class="spx-predict-panel-close" id="spx-predict-close" type="button" aria-label="关闭">×</button>
+        </header>
+        <div class="spx-predict-panel-body">
+          <section class="spx-predict-hero">
+            <h2>猜比分，赢积分</h2>
+            <p>预测正确即可获得 100 积分，连续命中还有额外奖励</p>
+          </section>
+
+          <section class="spx-predict-form">
+            <label class="spx-form-label" for="match-select">选择比赛</label>
+            <select class="spx-predict-select" id="match-select"></select>
+            <div class="spx-predict-match">
+              <div class="spx-predict-team" id="home-team"></div>
+              <div class="spx-predict-score-input">
+                <input class="spx-score-input" id="home-score" type="number" min="0" max="20" placeholder="0" inputmode="numeric">
+                <span class="spx-predict-vs">:</span>
+                <input class="spx-score-input" id="away-score" type="number" min="0" max="20" placeholder="0" inputmode="numeric">
+              </div>
+              <div class="spx-predict-team" id="away-team"></div>
+            </div>
+            <button class="spx-btn-primary" id="submit-predict" type="button">提交预测</button>
+          </section>
+
+          <section class="spx-chart-card">
+            <div class="spx-chart-head">
+              <h2 class="spx-chart-title">赛前胜率预测</h2>
+              <span class="spx-chart-sub" id="spx-chart-sub">利兹联 vs 曼联</span>
+            </div>
+            <canvas class="spx-win-canvas" id="spx-win-canvas" height="190" aria-label="赛前胜率环形图"></canvas>
+            <div class="spx-chart-legend">
+              <span class="spx-chart-legend-item"><i class="spx-chart-dot spx-chart-dot-win"></i>主胜 <b id="legend-win">46%</b></span>
+              <span class="spx-chart-legend-item"><i class="spx-chart-dot spx-chart-dot-draw"></i>平局 <b id="legend-draw">26%</b></span>
+              <span class="spx-chart-legend-item"><i class="spx-chart-dot spx-chart-dot-lose"></i>客胜 <b id="legend-lose">28%</b></span>
+            </div>
+          </section>
+
+          <div class="spx-section-head">
+            <h2 class="spx-section-title">我的预测</h2>
+            <span class="spx-section-more" id="predict-count"></span>
+          </div>
+          <section class="spx-list-block" id="predict-list"></section>
+        </div>
+      </section>
+    </div>
+
+    <div id="spx-bottom-nav"></div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    spx_APP.init("predict", { simple: true });
+
+    var select = document.getElementById("match-select");
+    var homeBox = document.getElementById("home-team");
+    var awayBox = document.getElementById("away-team");
+    var currentMatch = null;
+    var spxPredictPanel = document.getElementById("spx-predict-panel");
+    var spxMyPredictButton = document.getElementById("spx-my-predict");
+
+    function spx_openPredictPanel() {
+      spxPredictPanel.classList.add("spx-is-open");
+      spxPredictPanel.setAttribute("aria-hidden", "false");
+      document.body.classList.add("spx-predict-open");
+      window.requestAnimationFrame(function () {
+        if (currentMatch) refreshChart(currentMatch);
+        document.getElementById("spx-predict-close").focus();
+      });
+    }
+
+    function spx_closePredictPanel() {
+      spxPredictPanel.classList.remove("spx-is-open");
+      spxPredictPanel.setAttribute("aria-hidden", "true");
+      document.body.classList.remove("spx-predict-open");
+      spxMyPredictButton.focus();
+    }
+
+    document.getElementById("spx-predict-profile").addEventListener("click", function () {
+      spx_APP.openProfile();
+    });
+    spxMyPredictButton.addEventListener("click", spx_openPredictPanel);
+    document.getElementById("spx-predict-close").addEventListener("click", spx_closePredictPanel);
+    document.getElementById("spx-predict-panel-mask").addEventListener("click", spx_closePredictPanel);
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && spxPredictPanel.classList.contains("spx-is-open")) {
+        spx_closePredictPanel();
+      }
+    });
+
+    document.querySelectorAll("[data-spx-expert-tab]").forEach(function (tab) {
+      tab.addEventListener("click", function () {
+        var key = tab.getAttribute("data-spx-expert-tab");
+        document.querySelectorAll("[data-spx-expert-tab]").forEach(function (item) {
+          var active = item === tab;
+          item.classList.toggle("spx-active", active);
+          item.setAttribute("aria-selected", active ? "true" : "false");
+        });
+        var football = key === "football";
+        document.getElementById("spx-expert-content").hidden = !football;
+        var empty = document.getElementById("spx-expert-empty");
+        empty.hidden = football;
+        empty.textContent = key === "follow" ? "暂未关注专家，点击专家头像即可关注" : "篮球专家榜暂未开放";
+      });
+    });
+
+    document.querySelectorAll("[data-spx-expert]").forEach(function (item) {
+      item.setAttribute("aria-pressed", "false");
+      item.addEventListener("click", function () {
+        var followed = item.classList.toggle("spx-is-followed");
+        item.setAttribute("aria-pressed", followed ? "true" : "false");
+        var name = item.getAttribute("data-spx-expert");
+        spx_APP.toast((followed ? "已关注 " : "已取消关注 ") + name);
+      });
+    });
+
+    document.querySelectorAll("[data-spx-predict-channel]").forEach(function (channel) {
+      channel.addEventListener("click", function () {
+        if (channel.getAttribute("data-spx-predict-channel") === "recommend") {
+          spx_APP.toast("免费推荐功能演示");
+        }
+      });
+    });
+
+    document.querySelectorAll("[data-spx-service]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        spx_APP.toast(button.getAttribute("data-spx-service") + "功能演示");
+      });
+    });
+
+    document.querySelectorAll("[data-spx-live-expert]").forEach(function (card) {
+      function spx_openLive() {
+        spx_APP.toast(card.getAttribute("data-spx-live-expert") + "直播间功能演示");
+      }
+      card.addEventListener("click", spx_openLive);
+      card.addEventListener("keydown", function (event) {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          spx_openLive();
+        }
+      });
+    });
+
+    document.getElementById("spx-predict-live-all").addEventListener("click", function () {
+      spx_APP.toast("当前共 2 场热门专家直播");
+    });
+    document.getElementById("spx-more-experts").addEventListener("click", function () {
+      document.getElementById("spx-hit-title").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    document.getElementById("spx-hit-more").addEventListener("click", function () {
+      spx_APP.toast("已展示全部命中率上榜专家");
+    });
+
+    function optionText(m) {
+      var home = spx_APP.team(m.homeId);
+      var away = spx_APP.team(m.awayId);
+      return home.name + " vs " + away.name + "（" + m.league + " " + m.round + "）";
+    }
+
+    spx_APP.data.matches.forEach(function (m) {
+      var option = document.createElement("option");
+      option.value = m.id;
+      option.textContent = optionText(m);
+      select.appendChild(option);
+    });
+
+    function renderTeams(id) {
+      var m = spx_APP.match(id);
+      if (!m) return;
+      currentMatch = m;
+      var home = spx_APP.team(m.homeId);
+      var away = spx_APP.team(m.awayId);
+      homeBox.innerHTML = spx_APP.logoHtml(home) + "<span>" + spx_APP.escapeHtml(home.name) + "</span>";
+      awayBox.innerHTML = spx_APP.logoHtml(away) + "<span>" + spx_APP.escapeHtml(away.name) + "</span>";
+      refreshChart(m);
+    }
+
+    select.addEventListener("change", function () {
+      renderTeams(select.value);
+    });
+
+    function resultClass(result) {
+      if (result === "命中") return "spx-text-green";
+      return "";
+    }
+
+    function renderPredictions() {
+      var list = spx_APP.getPredictions();
+      document.getElementById("predict-count").textContent = "共 " + list.length + " 条";
+      if (!list.length) {
+        document.getElementById("predict-list").innerHTML =
+          '<div class="spx-empty"><span class="spx-empty-icon">🎯</span>还没有预测，快来猜一场吧</div>';
+        return;
+      }
+      document.getElementById("predict-list").innerHTML = list.map(function (item) {
+        var m = spx_APP.match(item.matchId);
+        var title = m
+          ? spx_APP.team(m.homeId).name + " vs " + spx_APP.team(m.awayId).name
+          : "比赛 #" + item.matchId;
+        return (
+          '<div class="spx-news-item">' +
+          '  <div class="spx-news-left">' +
+          '    <p class="spx-news-title">' + spx_APP.escapeHtml(title) + "</p>" +
+          '    <div class="spx-news-meta">' +
+          '      <span class="spx-news-tag">' + spx_APP.escapeHtml(item.time) + "</span>" +
+          '      <span class="' + resultClass(item.result) + '">' + (item.result || "待开奖") + "</span>" +
+          "    </div>" +
+          "  </div>" +
+          '  <span class="spx-data-points">' + item.homeScore + " : " + item.awayScore + "</span>" +
+          "</div>"
+        );
+      }).join("");
+    }
+
+    document.getElementById("submit-predict").addEventListener("click", function () {
+      if (!spx_APP.requireLogin("predict.html")) return;
+      var homeScore = document.getElementById("home-score").value;
+      var awayScore = document.getElementById("away-score").value;
+      if (homeScore === "" || awayScore === "") {
+        spx_APP.toast("请先填写双方比分");
+        return;
+      }
+      homeScore = Number(homeScore);
+      awayScore = Number(awayScore);
+      if (homeScore < 0 || awayScore < 0 || homeScore > 20 || awayScore > 20) {
+        spx_APP.toast("比分需在 0-20 之间");
+        return;
+      }
+      spx_APP.addPrediction({
+        matchId: currentMatch.id,
+        homeScore: homeScore,
+        awayScore: awayScore
+      });
+      document.getElementById("home-score").value = "";
+      document.getElementById("away-score").value = "";
+      renderPredictions();
+      spx_APP.toast("预测提交成功，比赛结束后开奖");
+    });
+
+    /* ---------- Canvas 赛前胜率环形图 ---------- */
+    var canvas = document.getElementById("spx-win-canvas");
+    var ctx = canvas.getContext("2d");
+    var chartTarget = [46, 26, 28];
+    var chartFrame = null;
+
+    function calcProbs(m) {
+      var homeRank = spx_APP.team(m.homeId).rank || 5;
+      var awayRank = spx_APP.team(m.awayId).rank || 5;
+      var home = 50 + (awayRank - homeRank) * 4;
+      home = Math.max(30, Math.min(66, home));
+      var draw = 26;
+      var away = 100 - home - draw;
+      if (away < 18) {
+        away = 18;
+        home = 100 - draw - away;
+      }
+      return [home, draw, away];
+    }
+
+    function drawRing(values, subText) {
+      var dpr = window.devicePixelRatio || 1;
+      var rect = canvas.getBoundingClientRect();
+      var width = rect.width || 300;
+      var height = rect.height || 190;
+      if (canvas.width !== Math.round(width * dpr) || canvas.height !== Math.round(height * dpr)) {
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, width, height);
+
+      var cx = width / 2;
+      var cy = height / 2;
+      var radius = Math.min(width, height) / 2 - 16;
+      var colors = ["#3bb94c", "#ff8a00", "#b0b0b0"];
+      var total = values[0] + values[1] + values[2] || 1;
+      var start = -Math.PI / 2;
+
+      values.forEach(function (value, index) {
+        var angle = (value / total) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, start, start + angle);
+        ctx.strokeStyle = colors[index];
+        ctx.lineWidth = 18;
+        ctx.lineCap = "butt";
+        ctx.stroke();
+        start += angle;
+      });
+
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "#222222";
+      ctx.font = "bold 28px -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif";
+      ctx.fillText(Math.round(values[0]) + "%", cx, cy - 5);
+      ctx.fillStyle = "#888888";
+      ctx.font = "12px -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif";
+      ctx.fillText("主胜概率", cx, cy + 22);
+
+      if (subText) document.getElementById("spx-chart-sub").textContent = subText;
+    }
+
+    function animateRing(target, subText) {
+      chartTarget = target;
+      if (chartFrame) cancelAnimationFrame(chartFrame);
+      var started = performance.now();
+      var from = [0, 0, 0];
+
+      function step(now) {
+        var t = Math.min((now - started) / 700, 1);
+        var ease = 1 - Math.pow(1 - t, 3);
+        var current = target.map(function (value, index) {
+          return from[index] + (value - from[index]) * ease;
+        });
+        drawRing(current, t === 1 ? subText : "");
+        if (t < 1) chartFrame = requestAnimationFrame(step);
+      }
+      chartFrame = requestAnimationFrame(step);
+
+      document.getElementById("legend-win").textContent = Math.round(target[0]) + "%";
+      document.getElementById("legend-draw").textContent = Math.round(target[1]) + "%";
+      document.getElementById("legend-lose").textContent = Math.round(target[2]) + "%";
+    }
+
+    function refreshChart(m) {
+      var probs = calcProbs(m);
+      var home = spx_APP.team(m.homeId).name;
+      var away = spx_APP.team(m.awayId).name;
+      animateRing(probs, home + " vs " + away);
+    }
+
+    window.addEventListener("resize", function () {
+      drawRing(chartTarget, "");
+    });
+
+    renderTeams(select.value);
+    renderPredictions();
+  </script>
+</body>
+</html>
