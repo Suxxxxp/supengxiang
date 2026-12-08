@@ -28,26 +28,34 @@
 
 ```
 project/
-├── index.html            前台页面（英文命名）
-├── css/
-│   └── spx.css           唯一外部样式（本人姓名全拼）
-├── js/
-│   ├── app.js            公共壳层与工具函数
-│   └── data.js           本地兜底数据
-├── images/               图片素材（全部本地，禁止带文字截图）
-├── fonts/                iconfont 字体文件（本地）
-├── data/                 路径 C 的 JSON 数据（本项目路径 A，保留备用）
-├── api/                  后端接口（PHP）
-├── admin/                后台管理（PHP）
+├── frontend/             前端根目录（express.static 托管）
+│   ├── index.html        前台首页与页面入口（英文命名）
+│   ├── css/
+│   │   └── spx.css       唯一外部样式（本人姓名全拼）
+│   ├── js/
+│   │   ├── app.js        公共壳层与工具函数
+│   │   ├── data.js       本地兜底数据
+│   │   └── ai.js         AI 页面交互
+│   ├── images/           图片素材（全部本地，禁止带文字截图）
+│   ├── fonts/            iconfont 字体文件（本地）
+│   ├── data/             路径 C 的 JSON 数据（本项目路径 A，保留备用）
+│   ├── api/              后端接口（PHP）
+│   └── admin/            后台管理（PHP）
+├── backend/              LLM 中间层（Node.js + Express，端口 8325）
+│   ├── server.js         服务入口与静态托管
+│   ├── routes/ai.js      /api/ai 接口
+│   ├── lib/              提示词与结构化校验
+│   └── db.js             MySQL 写入 / 查询与内存降级
 ├── database/
-│   └── schema.sql        建库建表与初始化数据
+│   ├── schema.sql        三级项目建库建表与初始化数据
+│   └── llm_schema.sql    AI 分析记录表与测试数据
 ├── docs/                 项目文档与提示词记录
 ├── agents.md             本规则文件
 └── README.md             项目概况 / 技术架构 / 运行步骤
 ```
 
 要求：
-- 前后端分离，资源分类存放；
+- 前后端分离：前端全部资源位于 `frontend/`，Node 中间层位于 `backend/`；
 - 目录与文件名全部英文；
 - 图片、图标、字体全部本地，禁止任何 CDN；
 - 不得提交 `node_modules`、`.env`、工具打包缓存等无关文件。
