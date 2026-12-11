@@ -39,7 +39,7 @@
 		.spx_section_heading { display:flex; justify-content:space-between; align-items:baseline; gap:20px; padding-bottom:18px; border-bottom:1px solid var(--spx_line); animation:spx_rise_in .7s .16s ease both; }
 		.spx_section_heading h2 { margin-bottom:0; font-size:25px; }
 		.spx_section_heading span { color:var(--spx_muted); font-size:13px; }
-		/* 宿鹏翔：模块卡片网格，六张卡片两行排列 */
+		/* 宿鹏翔：模块卡片网格，十张卡片按三列排列 */
 		.spx_module_grid { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; margin-top:24px; animation:spx_rise_in .7s .24s ease both; }
 		.spx_module_card { position:relative; display:flex; min-height:258px; flex-direction:column; justify-content:space-between; padding:24px; overflow:hidden; border:1px solid var(--spx_line); background:var(--spx_panel); transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease; }
 		.spx_module_card::after { position:absolute; right:-35px; bottom:-48px; width:130px; height:130px; border:1px solid rgba(8,127,123,.22); border-radius:50%; content:""; }
@@ -49,8 +49,8 @@
 		.spx_module_card:nth-child(5) { background:#e7f1ed; }
 		.spx_module_card:nth-child(6) { background:#fff3df; }
 		/* 宿鹏翔：新增卡片延续三色交替 —— 白/淡绿/淡黄循环 */
-		.spx_module_card:nth-child(8),.spx_module_card:nth-child(11) { background:#e7f1ed; }
-		.spx_module_card:nth-child(9),.spx_module_card:nth-child(12) { background:#fff3df; }
+		.spx_module_card:nth-child(8) { background:#e7f1ed; }
+		.spx_module_card:nth-child(9) { background:#fff3df; }
 		.spx_module_number { color:var(--spx_coral); font-family:Georgia,serif; font-size:14px; }
 		.spx_module_card h3 { margin:27px 0 8px; font-size:23px; }
 		.spx_module_card p { max-width:245px; margin-bottom:0; color:var(--spx_muted); font-size:14px; }
@@ -63,6 +63,15 @@
 		.spx_prompt { padding-left:28px; border-left:1px solid rgba(255,255,255,.28); }
 		.spx_prompt p { color:#f5f1e7; font-size:15px; }
 		.spx_footer { padding:22px 28px 30px; color:var(--spx_muted); font-size:12px; text-align:center; }
+		/* 宿鹏翔：LLM 展示弹层 —— 在首页内用 iframe 打开，不跳转新页面 */
+		.spx_modal { position:fixed; inset:0; z-index:50; display:none; }
+		.spx_modal.spx_modal_open { display:block; }
+		.spx_modal_mask { position:absolute; inset:0; background:rgba(10,26,30,.78); backdrop-filter:blur(3px); }
+		.spx_modal_box { position:absolute; inset:18px; max-width:1180px; margin:0 auto; overflow:hidden; border-radius:14px; background:#0f1620; box-shadow:0 30px 80px rgba(0,0,0,.45); }
+		.spx_modal_frame { display:block; width:100%; height:100%; border:0; }
+		.spx_modal_close { position:absolute; top:14px; right:16px; z-index:2; display:grid; width:40px; height:40px; place-items:center; border:0; border-radius:50%; background:rgba(255,255,255,.92); color:var(--spx_ink); font-size:22px; line-height:1; cursor:pointer; box-shadow:0 6px 18px rgba(0,0,0,.25); transition:transform .15s ease,background .15s ease; }
+		.spx_modal_close:hover { background:#fff; transform:scale(1.06); }
+		body.spx_modal_lock { overflow:hidden; }
 		@keyframes spx_rise_in { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
 		@media (max-width:760px) {
 			.spx_site_header { padding-top:20px; }
@@ -71,6 +80,8 @@
 			.spx_module_card { min-height:220px; }
 			.spx_brief { grid-template-columns:1fr; gap:22px; margin-top:52px; padding:24px; }
 			.spx_prompt { padding:20px 0 0; border-top:1px solid rgba(255,255,255,.28); border-left:0; }
+			.spx_modal_box { inset:0; border-radius:0; }
+			.spx_modal_close { top:10px; right:10px; }
 		}
 	</style>
 </head>
@@ -83,7 +94,7 @@
 		</div>
 		<section class="spx_hero" aria-labelledby="spx_page_title">
 			<div><p class="spx_eyebrow">ADVANCED WEB DESIGN / CLASS PRACTICE</p><h1 id="spx_page_title">高级网页设计<br>课堂实践</h1><p class="spx_hero_copy">从布局、图标到交互与轮播组件，把每一次课堂练习整理成一份可以持续生长的网页作品集。</p></div>
-			<aside class="spx_hero_note"><strong>当前进度 / 12 modules ready</strong><p>目录会随着学习继续扩展。点击下方模块，进入对应的独立实践页面。</p></aside>
+			<aside class="spx_hero_note"><strong>当前进度 / 10 modules ready</strong><p>目录会随着学习继续扩展。点击下方模块，进入对应的独立实践页面。</p></aside>
 		</section>
 	</header>
 
@@ -98,13 +109,10 @@
 				<a class="spx_module_card" href="./24002120405宿鹏翔/review-flex.html"><div><span class="spx_module_number">04 / LAYOUT</span><h3>Flex 复习</h3><p>导航布局、三等分布局、响应式卡片与侧边栏结构练习。</p></div><span class="spx_open_link">进入页面</span></a>
 				<a class="spx_module_card" href="./24002120405宿鹏翔/svg.html"><div><span class="spx_module_number">05 / SVG</span><h3>SVG 图标</h3><p>使用 SVG symbol 和 tab 交互，体验轻量的图标导航。</p></div><span class="spx_open_link">进入页面</span></a>
 				<a class="spx_module_card" href="./24002120405宿鹏翔/font/demo_index.html"><div><span class="spx_module_number">06 / ICON</span><h3>字体图标</h3><p>查看本地字体图标 Demo，认识 Unicode、Font Class 与 Symbol。</p></div><span class="spx_open_link">进入页面</span></a>
-				<a class="spx_module_card" href="./touch-probe.html"><div><span class="spx_module_number">07 / MOBILE</span><h3>触摸事件探针</h3><p>移动端任务一：探针区 + 黑色日志窗，记录 20+ 触摸/指针事件触发顺序。</p></div><span class="spx_open_link">进入页面</span></a>
-				<a class="spx_module_card" href="./mobile-gesture.html"><div><span class="spx_module_number">08 / MOBILE</span><h3>中华美食卡片</h3><p>移动端任务二：原生 touch 实现左右滑动切换，300ms 冷却窗口 + 边界 Toast。</p></div><span class="spx_open_link">进入页面</span></a>
-				<a class="spx_module_card" href="./mobile-zoom.html"><div><span class="spx_module_number">09 / MOBILE</span><h3>图片查看器</h3><p>移动端任务三：双指 1-4x 缩放、单指拖动、双击切换 1x⇄2x，锚点坐标系算法。</p></div><span class="spx_open_link">进入页面</span></a>
-				<a class="spx_module_card" href="./mobile-sensor.html"><div><span class="spx_module_number">10 / MOBILE</span><h3>摇一摇抽菜谱</h3><p>移动端任务四：DeviceMotionEvent + 合成加速度阈值 18 + 1.5s 冷却 + 降级按钮。</p></div><span class="spx_open_link">进入页面</span></a>
-				<a class="spx_module_card" href="./poems.html"><div><span class="spx_module_number">11 / API</span><h3>上图下文卡片</h3><p>数据来自本地 Express 服务器（端口 3004）的卡片列表页练习。</p></div><span class="spx_open_link">进入页面</span></a>
-				<a class="spx_module_card" href="http://localhost:8405/11.25.html"><div><span class="spx_module_number">12 / LLM</span><h3>LLM 实践展示</h3><p>11.25 大模型实践：在线客服、知识库问答 RAG、图像识别与语音识别实测，附 7 张截图（8405 服务）。</p></div><span class="spx_open_link">进入页面</span></a>
-				<a class="spx_module_card" href="./四级项目三/frontend/index.html"><div><span class="spx_module_number">13 / PROJECT</span><h3>懂球帝 LLM 应用</h3><p>四级项目三：移动端足球资讯站 + AI 评论分析，Express 中间层与 Harness 结构化输出，本地 8325 端口体验。</p></div><span class="spx_open_link">进入页面</span></a>
+				<a class="spx_module_card" href="./11.08.html"><div><span class="spx_module_number">07 / MOBILE</span><h3>移动端交互合集</h3><p>11.08 四任务合一：触摸事件探针、美食卡片滑动、图片双指缩放、摇一摇抽菜谱。</p></div><span class="spx_open_link">进入页面</span></a>
+				<a class="spx_module_card" href="./poems.html"><div><span class="spx_module_number">08 / API</span><h3>上图下文卡片</h3><p>数据来自本地 Express 服务器（端口 3004）的卡片列表页练习。</p></div><span class="spx_open_link">进入页面</span></a>
+				<a class="spx_module_card" href="./11.25.html" id="spx_card_llm"><div><span class="spx_module_number">09 / LLM</span><h3>LLM 实践展示</h3><p>11.25 大模型实践：在线客服、知识库问答 RAG、图像识别与语音识别实测，附 7 张截图（点击在首页内弹层查看）。</p></div><span class="spx_open_link">进入页面</span></a>
+				<a class="spx_module_card" href="./四级项目三/frontend/index.html"><div><span class="spx_module_number">10 / PROJECT</span><h3>懂球帝 LLM 应用</h3><p>四级项目三：移动端足球资讯站 + AI 评论分析，Express 中间层与 Harness 结构化输出，本地 8325 端口体验。</p></div><span class="spx_open_link">进入页面</span></a>
 			</div>
 		</section>
 
@@ -115,9 +123,58 @@
 		</section>
 	</main>
 	<footer class="spx_footer">宿鹏翔的《高级网页设计》课堂实践 · <span id="spx_year"></span></footer>
+
+	<!-- 宿鹏翔：LLM 实践展示弹层，点击 09 卡片后在首页内以 iframe 打开 -->
+	<div class="spx_modal" id="spx_modal_llm" aria-hidden="true">
+		<div class="spx_modal_mask" data-spx_modal_close></div>
+		<div class="spx_modal_box" role="dialog" aria-modal="true" aria-label="LLM 实践测试展示">
+			<button class="spx_modal_close" id="spx_modal_close" type="button" aria-label="关闭">×</button>
+			<iframe class="spx_modal_frame" id="spx_modal_frame" src="about:blank" title="LLM 实践测试展示"></iframe>
+		</div>
+	</div>
+
 	<script>
 		// 宿鹏翔：自动填充页脚年份
 		document.getElementById("spx_year").textContent = new Date().getFullYear();
+
+		// 宿鹏翔：LLM 卡片的弹层打开 / 关闭逻辑
+		(function () {
+			var spx_modal = document.getElementById("spx_modal_llm");
+			var spx_frame = document.getElementById("spx_modal_frame");
+			var spx_card  = document.getElementById("spx_card_llm");
+			var spx_close = document.getElementById("spx_modal_close");
+			if (!spx_modal || !spx_frame || !spx_card) return;
+
+			// 打开弹层：首次点击才给 iframe 赋地址，避免首页空白请求
+			function spx_openModal(e) {
+				if (e) e.preventDefault();
+				var spx_src = spx_frame.getAttribute("src");
+				if (!spx_src || spx_src === "about:blank") spx_frame.setAttribute("src", "./11.25.html");
+				spx_modal.classList.add("spx_modal_open");
+				spx_modal.setAttribute("aria-hidden", "false");
+				document.body.classList.add("spx_modal_lock");
+			}
+
+			// 关闭弹层：移除遮罩并恢复页面滚动
+			function spx_closeModal() {
+				spx_modal.classList.remove("spx_modal_open");
+				spx_modal.setAttribute("aria-hidden", "true");
+				document.body.classList.remove("spx_modal_lock");
+			}
+
+			spx_card.addEventListener("click", spx_openModal);
+			spx_close.addEventListener("click", spx_closeModal);
+
+			// 点击遮罩空白处关闭
+			spx_modal.addEventListener("click", function (e) {
+				if (e.target.hasAttribute("data-spx_modal_close")) spx_closeModal();
+			});
+
+			// 按 Esc 关闭
+			document.addEventListener("keydown", function (e) {
+				if (e.key === "Escape" && spx_modal.classList.contains("spx_modal_open")) spx_closeModal();
+			});
+		})();
 	</script>
 </body>
 </html>

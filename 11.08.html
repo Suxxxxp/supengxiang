@@ -1,0 +1,1667 @@
+<!--
+  作者：宿鹏翔
+  学号：24002120405
+  建立时间：2026-12-11
+  使用大模型：DeepSeek-V4.1-Flash
+  功能名称：移动端交互实践合集（触摸探针 + 美食卡片 + 图片查看器 + 摇一摇）
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<!-- 宿鹏翔：移动端视口，禁止用户缩放，与四个子任务保持一致 -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+<title>移动端交互实践 · 11.08 · 宿鹏翔 24002120405</title>
+<style>
+  /* ══════════════════════════════════════════════════════════════════
+     宿鹏翔：全站底座（只作用在 #spx_page_root 内部，不写 body 规则）
+     #spx_page_root 用 position:fixed 铺满视口，顺带避开 body 默认的 8px 外边距，
+     这样就不需要任何全局 body 样式，四个板块互不干扰。
+     ══════════════════════════════════════════════════════════════════ */
+  #spx_page_root,
+  #spx_page_root *,
+  #spx_page_root *::before,
+  #spx_page_root *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  #spx_page_root {
+    position: fixed;
+    top: 0; right: 0; bottom: 0; left: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    background:
+      radial-gradient(900px 420px at 50% -140px, rgba(126, 232, 250, .18), transparent 70%),
+      radial-gradient(700px 380px at 90% 110%, rgba(167, 139, 250, .16), transparent 70%),
+      #0b0e17;
+    font-family: "Microsoft YaHei", "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+    font-size: 14px;
+    color: #e8ecf5;
+    -webkit-tap-highlight-color: transparent;
+    padding-bottom: 40px;
+  }
+
+  /* 宿鹏翔：顶部标题区 */
+  #spx_page_root .spx_page_head {
+    padding: 28px 20px 12px;
+    text-align: center;
+  }
+  #spx_page_root .spx_page_head_title {
+    font-size: 22px;
+    letter-spacing: 1.5px;
+    font-weight: bold;
+    background: linear-gradient(92deg, #7ee8fa 0%, #a78bfa 52%, #ffd166 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+  }
+  #spx_page_root .spx_page_head_sub {
+    margin-top: 9px;
+    font-size: 12.5px;
+    letter-spacing: 2px;
+    color: #8b95ad;
+  }
+
+  /* 宿鹏翔：标签页按钮条（吸顶，切换时按钮为填充选中态） */
+  #spx_page_root .spx_tab_bar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: flex;
+    gap: 6px;
+    padding: 10px 12px 12px;
+    background: rgba(11, 14, 23, .88);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(255, 255, 255, .08);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  #spx_page_root .spx_tab_bar::-webkit-scrollbar { display: none; }
+  #spx_page_root .spx_tab_btn {
+    flex: 1 0 auto;
+    padding: 9px 5px;
+    font-family: inherit;
+    font-size: 12px;
+    line-height: 1.2;
+    white-space: nowrap;
+    color: #8b95ad;
+    background: rgba(255, 255, 255, .04);
+    border: 1px solid rgba(255, 255, 255, .1);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: color .22s, background .22s, border-color .22s, box-shadow .22s;
+  }
+  #spx_page_root .spx_tab_btn:hover {
+    color: #dbe3f5;
+    border-color: rgba(255, 255, 255, .22);
+  }
+  #spx_page_root .spx_tab_btn.spx_tab_active {
+    color: #071018;
+    font-weight: bold;
+    background: linear-gradient(135deg, #7ee8fa, #66d9c0);
+    border-color: transparent;
+    box-shadow: 0 4px 14px rgba(102, 217, 192, .3);
+  }
+
+  /* 宿鹏翔：板块容器（同一时间只显示一个，仅切换 display，不重建 DOM） */
+  #spx_page_root .spx_page_main {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 16px 12px 0;
+  }
+  #spx_page_root .spx_page_panel { display: none; }
+  #spx_page_root .spx_page_panel.spx_page_active {
+    display: block;
+    animation: spx_page_fade .3s ease;
+  }
+  @keyframes spx_page_fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  /* 宿鹏翔：页脚 */
+  #spx_page_root .spx_page_foot {
+    max-width: 640px;
+    margin: 22px auto 0;
+    padding: 0 12px;
+    text-align: center;
+    font-size: 11.5px;
+    line-height: 1.9;
+    color: #6b7488;
+    letter-spacing: 1px;
+  }
+
+  /* ══════════════════════════════════════════════════════════════════
+     任务一 · 触摸探针（全部限定在 #spx_section_probe 内）
+     ══════════════════════════════════════════════════════════════════ */
+  #spx_section_probe {
+    background: linear-gradient(180deg, #f7f9fc, #eef2f7);
+    border-radius: 16px;
+    padding: 16px 14px 18px;
+    color: #2c3e50;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, .28);
+  }
+  #spx_section_probe .spx_tp_head {
+    background: linear-gradient(135deg, #2c3e50, #34495e);
+    color: #fff;
+    padding: 18px 16px;
+    border-radius: 12px;
+    margin-bottom: 12px;
+  }
+  #spx_section_probe .spx_tp_head h2 {
+    font-size: 17px;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+  #spx_section_probe .spx_tp_head p {
+    font-size: 12.5px;
+    line-height: 1.8;
+    color: #d5dde5;
+  }
+  #spx_section_probe .spx_tp_badges { margin-top: 10px; }
+  #spx_section_probe .spx_tp_badge {
+    display: inline-block;
+    font-size: 11px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .15);
+    border: 1px solid rgba(255, 255, 255, .3);
+    margin: 0 6px 4px 0;
+  }
+  #spx_section_probe .spx_tp_block {
+    background: #fff;
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, .06);
+  }
+  #spx_section_probe .spx_tp_block .spx_tp_h3 {
+    font-size: 13.5px;
+    margin-bottom: 10px;
+    color: #2c3e50;
+  }
+
+  /* 宿鹏翔：探针区 —— 虚线框 + 斜纹底，touch-action:none 让事件完整触发 */
+  #spx_section_probe .spx_tp_box {
+    width: 100%;
+    height: 190px;
+    background: repeating-linear-gradient(45deg, #fef9e7, #fef9e7 14px, #fdebd0 14px, #fdebd0 28px);
+    border: 2px dashed #e67e22;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    font-weight: bold;
+    color: #d35400;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    touch-action: none;
+  }
+
+  /* 宿鹏翔：黑色日志窗口 */
+  #spx_section_probe .spx_tp_log {
+    background: #16202b;
+    border-radius: 10px;
+    padding: 12px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 12px;
+    max-height: 240px;
+    overflow-y: auto;
+    margin-bottom: 12px;
+  }
+  #spx_section_probe .spx_tp_row {
+    color: #bdc3c7;
+    line-height: 1.75;
+    word-break: break-all;
+  }
+  #spx_section_probe .spx_tp_row b { color: #f1c40f; }
+  #spx_section_probe .spx_tp_row em {
+    color: #2ecc71;
+    font-style: normal;
+    margin-left: 8px;
+  }
+  #spx_section_probe .spx_tp_ptr { color: #3498db; }
+  #spx_section_probe .spx_tp_mouse { color: #b07cd6; }
+  #spx_section_probe .spx_tp_ui { color: #ff7b6b; }
+  #spx_section_probe .spx_tp_gesture { color: #f39c12; }
+
+  /* 宿鹏翔：控制按钮 */
+  #spx_section_probe .spx_tp_btns {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  #spx_section_probe .spx_tp_btn {
+    flex: 1;
+    padding: 11px 8px;
+    border: none;
+    border-radius: 9px;
+    font-family: inherit;
+    font-size: 13.5px;
+    color: #fff;
+    cursor: pointer;
+    transition: filter .2s, transform .1s;
+  }
+  #spx_section_probe .spx_tp_btn:active { transform: scale(.97); }
+  #spx_section_probe .spx_tp_btn_clr { background: #e74c3c; }
+  #spx_section_probe .spx_tp_btn_clr:hover { filter: brightness(1.08); }
+  #spx_section_probe .spx_tp_btn_copy { background: #3498db; }
+  #spx_section_probe .spx_tp_btn_copy:hover { filter: brightness(1.08); }
+
+  /* 宿鹏翔：记录表格 */
+  #spx_section_probe .spx_tp_table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+  #spx_section_probe .spx_tp_table th,
+  #spx_section_probe .spx_tp_table td {
+    padding: 8px 6px;
+    text-align: left;
+    border-bottom: 1px solid #ecf0f1;
+    vertical-align: top;
+  }
+  #spx_section_probe .spx_tp_table th {
+    font-weight: normal;
+    color: #7f8c8d;
+    width: 40%;
+  }
+  #spx_section_probe .spx_tp_table td {
+    font-family: Consolas, monospace;
+    color: #2c3e50;
+    word-break: break-all;
+  }
+
+  /* 宿鹏翔：验收小抄 */
+  #spx_section_probe .spx_tp_note {
+    border: 1.5px dashed #3498db;
+    background: #fbfdff;
+  }
+  #spx_section_probe .spx_tp_note .spx_tp_h3 { color: #2980b9; }
+  #spx_section_probe .spx_tp_q {
+    font-size: 12.5px;
+    font-weight: bold;
+    color: #2c3e50;
+    line-height: 1.7;
+    margin-bottom: 4px;
+  }
+  #spx_section_probe .spx_tp_a {
+    font-size: 12.5px;
+    color: #55606b;
+    line-height: 1.85;
+    margin-bottom: 12px;
+  }
+  #spx_section_probe .spx_tp_a:last-child { margin-bottom: 0; }
+  #spx_section_probe .spx_tp_a b { color: #2c3e50; }
+  #spx_section_probe .spx_tp_a code {
+    font-family: Consolas, monospace;
+    font-size: 11.5px;
+    background: #eef2f7;
+    padding: 1px 4px;
+    border-radius: 3px;
+    color: #c0392b;
+  }
+
+  /* ══════════════════════════════════════════════════════════════════
+     任务二 · 中华美食卡片（全部限定在 #spx_section_gesture 内）
+     ══════════════════════════════════════════════════════════════════ */
+  #spx_section_gesture {
+    background: linear-gradient(165deg, #fff8f2, #ffe6d2);
+    border-radius: 16px;
+    padding: 18px 14px 20px;
+    color: #bf360c;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, .28);
+  }
+  #spx_section_gesture .spx_g_title {
+    text-align: center;
+    margin: 0 0 16px;
+  }
+  #spx_section_gesture .spx_g_title h2 {
+    font-size: 19px;
+    letter-spacing: 2px;
+    color: #bf360c;
+  }
+  #spx_section_gesture .spx_g_title p {
+    margin-top: 7px;
+    font-size: 11.5px;
+    color: #d84315;
+    letter-spacing: .5px;
+  }
+
+  /* 宿鹏翔：卡片舞台 —— touch-action:pan-y 保证纵向仍可滚动页面 */
+  #spx_section_gesture .spx_g_stage {
+    position: relative;
+    width: 100%;
+    max-width: 320px;
+    height: 420px;
+    margin: 0 auto;
+    border-radius: 16px;
+    overflow: hidden;
+    background: #fff;
+    box-shadow: 0 12px 30px rgba(191, 54, 12, .2);
+    touch-action: pan-y;
+  }
+  /* 宿鹏翔：卡片轨道 —— 0.3s 过渡 */
+  #spx_section_gesture .spx_g_track {
+    display: flex;
+    height: 100%;
+    transition: transform .3s cubic-bezier(.22, .61, .36, 1);
+  }
+  #spx_section_gesture .spx_g_card {
+    flex: 0 0 100%;
+    height: 100%;
+    padding: 22px 20px;
+    display: flex;
+    flex-direction: column;
+    color: #fff;
+  }
+  #spx_section_gesture .spx_g_card_1 { background: linear-gradient(135deg, #e74c3c, #c0392b); }
+  #spx_section_gesture .spx_g_card_2 { background: linear-gradient(135deg, #d35400, #e67e22); }
+  #spx_section_gesture .spx_g_card_3 { background: linear-gradient(135deg, #27ae60, #16a085); }
+  #spx_section_gesture .spx_g_card_4 { background: linear-gradient(135deg, #f39c12, #e67e22); }
+  #spx_section_gesture .spx_g_tag {
+    display: inline-block;
+    align-self: flex-start;
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .22);
+    border: 1px solid rgba(255, 255, 255, .35);
+    margin-bottom: 12px;
+  }
+  #spx_section_gesture .spx_g_name {
+    font-size: 27px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, .25);
+    margin-bottom: 10px;
+  }
+  #spx_section_gesture .spx_g_region {
+    font-size: 13px;
+    opacity: .9;
+    margin-bottom: 16px;
+  }
+  #spx_section_gesture .spx_g_desc {
+    flex: 1;
+    font-size: 14px;
+    line-height: 1.8;
+    opacity: .95;
+  }
+  #spx_section_gesture .spx_g_price {
+    font-size: 14px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    opacity: .95;
+  }
+  /* 宿鹏翔：页码 */
+  #spx_section_gesture .spx_g_page {
+    text-align: center;
+    margin-top: 12px;
+    font-size: 12.5px;
+    letter-spacing: 2px;
+    color: #8d6e63;
+  }
+  #spx_section_gesture .spx_g_page b {
+    font-size: 15px;
+    color: #bf360c;
+  }
+  /* 宿鹏翔：Toast 边界提示（贴在本板块卡片内部，不覆盖其它板块） */
+  #spx_section_gesture .spx_g_toast {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%) scale(.8);
+    background: rgba(0, 0, 0, .78);
+    color: #fff;
+    font-size: 13px;
+    padding: 10px 20px;
+    border-radius: 999px;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .25s, transform .25s;
+    z-index: 5;
+  }
+  #spx_section_gesture .spx_g_toast.spx_g_show {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  /* 宿鹏翔：操作说明 */
+  #spx_section_gesture .spx_g_hint {
+    margin-top: 16px;
+    text-align: center;
+    font-size: 11.5px;
+    line-height: 1.95;
+    color: #8d6e63;
+  }
+  #spx_section_gesture .spx_g_hint b { color: #bf360c; }
+
+  /* ══════════════════════════════════════════════════════════════════
+     任务三 · 图片查看器（全部限定在 #spx_section_zoom 内）
+     ══════════════════════════════════════════════════════════════════ */
+  #spx_section_zoom {
+    background: linear-gradient(180deg, #171c34, #0d1020);
+    border: 1px solid rgba(255, 209, 102, .16);
+    border-radius: 16px;
+    padding: 18px 14px 20px;
+    color: #eee;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, .4);
+  }
+  #spx_section_zoom .spx_z_title { text-align: center; }
+  #spx_section_zoom .spx_z_title h2 {
+    font-size: 18px;
+    letter-spacing: 2px;
+    color: #ffd166;
+  }
+  #spx_section_zoom .spx_z_title p {
+    margin-top: 6px;
+    font-size: 11.5px;
+    color: #9ca3af;
+  }
+  /* 宿鹏翔：查看器容器 —— overflow:hidden / touch-action:none / 禁选 */
+  #spx_section_zoom .spx_z_viewer {
+    position: relative;
+    width: 100%;
+    max-width: 400px;
+    height: 420px;
+    margin: 14px auto 0;
+    background: #080a14;
+    border-radius: 14px;
+    overflow: hidden;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, .5);
+  }
+  /* 宿鹏翔：图片 —— transform-origin:0 0 是锚点保持算法的前提 */
+  #spx_section_zoom .spx_z_img {
+    position: absolute;
+    left: 0;
+    top: 0;
+    max-width: none;
+    transform-origin: 0 0;
+    transition: transform .25s cubic-bezier(.22, .61, .36, 1);
+    will-change: transform;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-user-drag: none;
+  }
+  /* 宿鹏翔：手指按下/捏合期间去掉过渡，保证跟手 */
+  #spx_section_zoom .spx_z_viewer.spx_z_interacting .spx_z_img { transition: none; }
+  /* 宿鹏翔：倍率角标 */
+  #spx_section_zoom .spx_z_badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 10;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, .72);
+    color: #ffd166;
+    font-size: 12px;
+    pointer-events: none;
+  }
+  /* 宿鹏翔：操作提示 */
+  #spx_section_zoom .spx_z_hint {
+    max-width: 400px;
+    margin: 16px auto 0;
+    padding: 10px 14px;
+    border-radius: 9px;
+    background: rgba(255, 209, 102, .12);
+    border: 1px solid rgba(255, 209, 102, .3);
+    font-size: 11.5px;
+    line-height: 1.9;
+    text-align: center;
+    color: #ffd166;
+  }
+  #spx_section_zoom .spx_z_hint b { color: #fff; }
+  /* 宿鹏翔：演示视频区 */
+  #spx_section_zoom .spx_z_video {
+    max-width: 400px;
+    margin: 18px auto 0;
+    padding: 14px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, .05);
+    border: 1px solid rgba(255, 209, 102, .25);
+  }
+  #spx_section_zoom .spx_z_video h3 {
+    font-size: 13.5px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    color: #ffd166;
+    margin-bottom: 10px;
+  }
+  #spx_section_zoom .spx_z_video video {
+    display: block;
+    width: 100%;
+    border-radius: 8px;
+    background: #000;
+  }
+  #spx_section_zoom .spx_z_video p {
+    margin-top: 8px;
+    font-size: 11px;
+    line-height: 1.7;
+    color: #9ca3af;
+  }
+
+  /* ══════════════════════════════════════════════════════════════════
+     任务四 · 摇一摇抽菜谱（全部限定在 #spx_section_sensor 内）
+     ══════════════════════════════════════════════════════════════════ */
+  #spx_section_sensor {
+    background: linear-gradient(135deg, #ff6b6b, #ee5a24, #ff9f43);
+    background-size: 300% 300%;
+    animation: spx_s_bgFlow 8s ease infinite;
+    border-radius: 16px;
+    padding: 22px 16px 24px;
+    color: #fff;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, .3);
+    text-align: center;
+  }
+  @keyframes spx_s_bgFlow {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  #spx_section_sensor .spx_s_title h2 {
+    font-size: 23px;
+    letter-spacing: 3px;
+  }
+  #spx_section_sensor .spx_s_title p {
+    margin-top: 8px;
+    font-size: 12px;
+    letter-spacing: 2px;
+    opacity: .88;
+  }
+  #spx_section_sensor .spx_s_hint {
+    display: inline-block;
+    margin: 20px 0 22px;
+    padding: 11px 20px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .18);
+    border: 1px solid rgba(255, 255, 255, .35);
+    font-size: 14px;
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+  }
+  #spx_section_sensor .spx_s_hint b { color: #fff8e1; }
+  /* 宿鹏翔：摇一摇图标 —— 待机浮动 + 触发抖动 */
+  #spx_section_sensor .spx_s_icon {
+    width: 150px;
+    height: 150px;
+    margin: 0 auto 22px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .15);
+    border: 3px solid rgba(255, 255, 255, .45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 60px;
+    animation: spx_s_float 2.4s ease-in-out infinite;
+  }
+  @keyframes spx_s_float {
+    0%, 100% { transform: translateY(0) rotate(-2deg); }
+    50% { transform: translateY(-10px) rotate(2deg); }
+  }
+  #spx_section_sensor .spx_s_icon.spx_s_shaking {
+    animation: spx_s_jitter .25s ease-in-out 3;
+  }
+  @keyframes spx_s_jitter {
+    0% { transform: translate(0, 0) rotate(0); }
+    20% { transform: translate(-6px, 2px) rotate(-8deg); }
+    40% { transform: translate(6px, -2px) rotate(8deg); }
+    60% { transform: translate(-4px, -1px) rotate(-5deg); }
+    80% { transform: translate(4px, 1px) rotate(5deg); }
+    100% { transform: translate(0, 0) rotate(0); }
+  }
+  /* 宿鹏翔：结果卡片 —— scale(.6) → scale(1) 弹性弹出 */
+  #spx_section_sensor .spx_s_result {
+    width: 100%;
+    max-width: 330px;
+    min-height: 130px;
+    margin: 0 auto;
+    padding: 20px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, .96);
+    color: #2c3e50;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, .25);
+    opacity: 0;
+    transform: scale(.6);
+    transition: opacity .35s ease, transform .35s cubic-bezier(.34, 1.56, .64, 1);
+  }
+  #spx_section_sensor .spx_s_result.spx_s_show {
+    opacity: 1;
+    transform: scale(1);
+  }
+  #spx_section_sensor .spx_s_result .spx_s_tag {
+    display: inline-block;
+    align-self: center;
+    margin-bottom: 10px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #ff6b6b;
+    color: #fff;
+    font-size: 11px;
+  }
+  #spx_section_sensor .spx_s_result .spx_s_name {
+    margin-bottom: 6px;
+    font-size: 23px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    color: #bf360c;
+  }
+  #spx_section_sensor .spx_s_result .spx_s_region {
+    margin-bottom: 10px;
+    font-size: 12px;
+    color: #8d6e63;
+  }
+  #spx_section_sensor .spx_s_result .spx_s_desc {
+    font-size: 13px;
+    line-height: 1.7;
+    color: #5d4037;
+  }
+  #spx_section_sensor .spx_s_result .spx_s_empty {
+    font-size: 13.5px;
+    line-height: 1.8;
+    color: #b0b8c1;
+  }
+  /* 宿鹏翔：降级按钮 */
+  #spx_section_sensor .spx_s_fallback {
+    margin-top: 22px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  #spx_section_sensor .spx_s_btn {
+    padding: 12px 28px;
+    border: 2px solid #fff;
+    border-radius: 999px;
+    background: #fff;
+    color: #e74c3c;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: transform .15s, box-shadow .15s;
+  }
+  #spx_section_sensor .spx_s_btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, .25);
+  }
+  #spx_section_sensor .spx_s_btn:active { transform: scale(.96); }
+  /* 宿鹏翔：传感器状态提示 */
+  #spx_section_sensor .spx_s_status {
+    min-height: 16px;
+    max-width: 330px;
+    font-size: 12px;
+    line-height: 1.6;
+    opacity: .88;
+  }
+  #spx_section_sensor .spx_s_status.spx_s_bad {
+    padding: 8px 14px;
+    border-radius: 8px;
+    background: rgba(0, 0, 0, .22);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+  }
+  /* 宿鹏翔：演示视频区 */
+  #spx_section_sensor .spx_s_video {
+    width: 100%;
+    max-width: 330px;
+    margin: 22px auto 0;
+    padding: 14px;
+    border-radius: 14px;
+    background: rgba(0, 0, 0, .18);
+    border: 1px solid rgba(255, 255, 255, .3);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+  }
+  #spx_section_sensor .spx_s_video h3 {
+    margin-bottom: 10px;
+    font-size: 13.5px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    color: #fff8e1;
+  }
+  #spx_section_sensor .spx_s_video video {
+    display: block;
+    width: 100%;
+    border-radius: 8px;
+    background: #000;
+  }
+  #spx_section_sensor .spx_s_video p {
+    margin-top: 8px;
+    font-size: 11px;
+    line-height: 1.7;
+    opacity: .85;
+  }
+</style>
+</head>
+<body>
+
+<!-- 宿鹏翔：整页唯一根容器，四个板块都放在里面 -->
+<div class="spx_page_root" id="spx_page_root">
+
+  <!-- 宿鹏翔：标题区 -->
+  <header class="spx_page_head">
+    <h1 class="spx_page_head_title">移动端交互实践 · 11.08</h1>
+    <p class="spx_page_head_sub">宿鹏翔 · 24002120405</p>
+  </header>
+
+  <!-- 宿鹏翔：四个标签按钮（点击只切换面板显隐，不重建 DOM） -->
+  <nav class="spx_tab_bar" id="spx_tab_bar" role="tablist">
+    <button class="spx_tab_btn spx_tab_active" type="button" role="tab"
+            aria-selected="true" data-spx-tab="probe">01 触摸探针</button>
+    <button class="spx_tab_btn" type="button" role="tab"
+            aria-selected="false" data-spx-tab="gesture">02 美食卡片</button>
+    <button class="spx_tab_btn" type="button" role="tab"
+            aria-selected="false" data-spx-tab="zoom">03 图片查看器</button>
+    <button class="spx_tab_btn" type="button" role="tab"
+            aria-selected="false" data-spx-tab="sensor">04 摇一摇</button>
+  </nav>
+
+  <main class="spx_page_main">
+
+    <!-- ══════════════════════════════════════════════════════════════
+         板块一 · 触摸事件探针
+         ══════════════════════════════════════════════════════════════ -->
+    <section class="spx_page_panel spx_page_active" id="spx_section_probe">
+
+      <div class="spx_tp_head">
+        <h2>📱 触摸事件探针实验</h2>
+        <p>
+          用手机（或 DevTools 设备模式）打开本页，对下方<b>橙色虚线框「探针区」</b>依次做 5 种操作，
+          观察黑色日志窗口中<b>事件触发顺序</b>，并填入下面的记录表。
+        </p>
+        <div class="spx_tp_badges">
+          <span class="spx_tp_badge">操作 ① 单击</span>
+          <span class="spx_tp_badge">操作 ② 向上拖动</span>
+          <span class="spx_tp_badge">操作 ③ 向左快速滑</span>
+          <span class="spx_tp_badge">操作 ④ 双指触摸</span>
+          <span class="spx_tp_badge">操作 ⑤ 长按后抬起</span>
+        </div>
+      </div>
+
+      <!-- 宿鹏翔：探针区 -->
+      <div class="spx_tp_block">
+        <h3 class="spx_tp_h3">🎯 探针区（在这里做 5 种操作）</h3>
+        <div class="spx_tp_box" id="spx_tp_box">👉 在我上面触摸试试 👈</div>
+      </div>
+
+      <!-- 宿鹏翔：黑色日志窗口 -->
+      <div class="spx_tp_log" id="spx_tp_log">
+        <div class="spx_tp_row spx_tp_ui">● 等待触摸操作…（共监听 touch / pointer / mouse / gesture 4 大类事件）</div>
+      </div>
+
+      <!-- 宿鹏翔：清空 / 复制 -->
+      <div class="spx_tp_btns">
+        <button class="spx_tp_btn spx_tp_btn_clr" id="spx_tp_btn_clear" type="button">🗑 清空日志</button>
+        <button class="spx_tp_btn spx_tp_btn_copy" id="spx_tp_btn_copy" type="button">📋 复制日志</button>
+      </div>
+
+      <!-- 宿鹏翔：事件触发顺序记录表 -->
+      <div class="spx_tp_block">
+        <h3 class="spx_tp_h3">📋 事件触发顺序记录表</h3>
+        <table class="spx_tp_table">
+          <tr><th>① 单击一下</th><td id="spx_tp_row1">（在这里填）</td></tr>
+          <tr><th>② 向上拖动一段距离</th><td id="spx_tp_row2">（在这里填）</td></tr>
+          <tr><th>③ 向左快速滑一下</th><td id="spx_tp_row3">（在这里填）</td></tr>
+          <tr><th>④ 双指同时触摸</th><td id="spx_tp_row4">（在这里填）</td></tr>
+          <tr><th>⑤ 长按 1 秒后抬起</th><td id="spx_tp_row5">（在这里填）</td></tr>
+        </table>
+      </div>
+
+      <!-- 宿鹏翔：验收小抄（答辩用） -->
+      <div class="spx_tp_block spx_tp_note">
+        <h3 class="spx_tp_h3">🎓 验收小抄（三个必答问题）</h3>
+        <p class="spx_tp_q">① 一次拖动里 touchmove 大约触发多少次、和距离有什么关系？</p>
+        <p class="spx_tp_a">
+          答：<b>touchmove 不是按“距离”触发，而是按“时间帧”触发</b>——浏览器刷新率 60Hz（约 16ms 一次），高端设备 120Hz。
+          所以距离越长、拖动时间越久，touchmove 次数越多。典型一次 300px 拖动约触发 <b>10~30 次</b>；
+          快速短滑可能只有 3~5 次。同一次拖动里 pointermove 和 mousemove 次数大致同步。
+        </p>
+        <p class="spx_tp_q">② click 出现在 touchend 之前还是之后？</p>
+        <p class="spx_tp_a">
+          答：<b>touchend 在前，click 在后，中间隔约 300ms</b>（系统要等这 300ms 判断你是点击、长按还是滑动）。
+          顺序：<code>touchstart → pointerdown → mousedown → touchend → pointerup → mouseup → ~300ms → click</code>。
+          如果拖动距离超过 <b>~10px</b> 或长按超过 <b>~500ms</b>，系统会直接 <b>取消 click</b>。
+        </p>
+        <p class="spx_tp_q">③ 如果把 touchend 换成 touchcancel，会发生什么？</p>
+        <p class="spx_tp_a">
+          答：<b>touchcancel = 触摸被系统“偷走”，是异常终止</b>。触发场景：来电弹窗、手指滑出窗口、浏览器接管了滚动/缩放、页面被系统中断。
+          触发顺序变成 <code>touchstart → touchmove… → touchcancel（没有 touchend）</code>。
+          <b>touchcancel 之后不会触发 click</b>，也不会有 pointerup / mouseup。
+          所以做业务时 touchcancel 里也要写清理逻辑（停止动画、重置状态），不能只依赖 touchend。
+        </p>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════════════
+         板块二 · 中华美食卡片
+         ══════════════════════════════════════════════════════════════ -->
+    <section class="spx_page_panel" id="spx_section_gesture">
+
+      <div class="spx_g_title">
+        <h2>🍜 中华美食卡片</h2>
+        <p>左滑下一张 / 右滑上一张 · 阈值 40px · 冷却 300ms</p>
+      </div>
+
+      <!-- 宿鹏翔：卡片舞台 -->
+      <div class="spx_g_stage" id="spx_g_stage">
+        <div class="spx_g_track" id="spx_g_track">
+          <!-- 宿鹏翔：菜 1 · 宫保鸡丁 -->
+          <div class="spx_g_card spx_g_card_1">
+            <span class="spx_g_tag">川菜</span>
+            <div class="spx_g_name">宫保鸡丁</div>
+            <div class="spx_g_region">★ 四川 · 成都</div>
+            <div class="spx_g_desc">鸡丁滑嫩弹牙，花生酥脆喷香，甜辣鲜香交叠。百年老味，下饭神器，川菜经典中的经典。</div>
+            <div class="spx_g_price">推荐指数 ⭐⭐⭐⭐⭐</div>
+          </div>
+          <!-- 宿鹏翔：菜 2 · 北京烤鸭 -->
+          <div class="spx_g_card spx_g_card_2">
+            <span class="spx_g_tag">京菜</span>
+            <div class="spx_g_name">北京烤鸭</div>
+            <div class="spx_g_region">★ 北京</div>
+            <div class="spx_g_desc">果木炭火挂炉，皮脆肉嫩，油脂鲜美。片皮蘸甜面酱，配薄饼黄瓜丝，老北京讲究。</div>
+            <div class="spx_g_price">推荐指数 ⭐⭐⭐⭐⭐</div>
+          </div>
+          <!-- 宿鹏翔：菜 3 · 东坡肉 -->
+          <div class="spx_g_card spx_g_card_3">
+            <span class="spx_g_tag">浙菜</span>
+            <div class="spx_g_name">东坡肉</div>
+            <div class="spx_g_region">★ 浙江 · 杭州</div>
+            <div class="spx_g_desc">慢炖四小时，冰糖上色，肥而不腻，入口即化。苏东坡手笔，流传千年的文人美味。</div>
+            <div class="spx_g_price">推荐指数 ⭐⭐⭐⭐☆</div>
+          </div>
+          <!-- 宿鹏翔：菜 4 · 糖醋排骨 -->
+          <div class="spx_g_card spx_g_card_4">
+            <span class="spx_g_tag">鲁菜</span>
+            <div class="spx_g_name">糖醋排骨</div>
+            <div class="spx_g_region">★ 山东 · 济南</div>
+            <div class="spx_g_desc">外酥里嫩，酸甜开胃，金黄油亮的排骨裹满酱汁，一口下去停不下来的家常菜。</div>
+            <div class="spx_g_price">推荐指数 ⭐⭐⭐⭐☆</div>
+          </div>
+        </div>
+        <!-- 宿鹏翔：边界 Toast -->
+        <div class="spx_g_toast" id="spx_g_toast"></div>
+      </div>
+
+      <!-- 宿鹏翔：页码 -->
+      <div class="spx_g_page">第 <b id="spx_g_current">1</b>/<b id="spx_g_total">4</b> 张</div>
+
+      <!-- 宿鹏翔：操作提示 -->
+      <div class="spx_g_hint">
+        <b>操作说明：</b>在卡片区域 <b>左滑</b> → 下一张 · <b>右滑</b> → 上一张<br>
+        touchstart / touchend 计算 <b>changedTouches[0].clientX</b> 横向位移，阈值 40px<br>
+        <b>touch-action: pan-y</b> 保证纵向仍可滚动页面 · 300ms 冷却防连触
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════════════
+         板块三 · 图片查看器
+         ══════════════════════════════════════════════════════════════ -->
+    <section class="spx_page_panel" id="spx_section_zoom">
+
+      <div class="spx_z_title">
+        <h2>🔍 图片查看器</h2>
+        <p>双指缩放 1x~4x · 双击 1x⇄2x · 放大后单指拖动</p>
+      </div>
+
+      <!-- 宿鹏翔：查看器容器 -->
+      <div class="spx_z_viewer" id="spx_z_viewer">
+        <span class="spx_z_badge" id="spx_z_badge">1.0x</span>
+        <!-- 宿鹏翔：本地大图（相对本文件所在目录，原路径原样保留） -->
+        <img class="spx_z_img" id="spx_z_img"
+             src="./24002120405宿鹏翔/swiper-imgs/tiangong_1.jpg"
+             alt="天宫空间站">
+      </div>
+
+      <!-- 宿鹏翔：操作提示 -->
+      <div class="spx_z_hint">
+        <b>双指缩放请用手机打开</b><br>
+        双指捏合 → 1x~4x 任意倍率 · 双击 → 1x ⇄ 2x · 放大后单指拖动看细节
+      </div>
+
+      <!-- 宿鹏翔：任务三功能演示视频（本地文件，非外链） -->
+      <section class="spx_z_video">
+        <h3>📹 任务三 · 功能演示</h3>
+        <video src="./mobile-zoom-demo.mp4" controls playsinline webkit-playsinline preload="metadata">
+          您的浏览器不支持 video 标签。
+        </video>
+        <p>演示内容：双指捏合缩放 1x~4x、双击 1x⇄2x、放大后单指拖动查看细节。</p>
+      </section>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════════════
+         板块四 · 摇一摇抽菜谱
+         ══════════════════════════════════════════════════════════════ -->
+    <section class="spx_page_panel" id="spx_section_sensor">
+
+      <div class="spx_s_title">
+        <h2>🥢 今日菜谱抽签</h2>
+        <p>devicemotion · 阈值 18 · 1.5s 冷却</p>
+      </div>
+
+      <div class="spx_s_hint">📱 <b>摇一摇手机，抽今日菜谱</b></div>
+
+      <!-- 宿鹏翔：摇一摇图标 -->
+      <div class="spx_s_icon" id="spx_s_icon">📱</div>
+
+      <!-- 宿鹏翔：结果卡片（scale .6 → 1 弹性弹出） -->
+      <div class="spx_s_result" id="spx_s_result">
+        <div class="spx_s_empty">👆 摇一摇试试？<br>不支持摇的话点下面的按钮</div>
+      </div>
+
+      <!-- 宿鹏翔：降级按钮 + 状态提示 -->
+      <div class="spx_s_fallback">
+        <button class="spx_s_btn" id="spx_s_btn_draw" type="button">🎲 点我抽一次</button>
+        <div class="spx_s_status" id="spx_s_status"></div>
+      </div>
+
+      <!-- 宿鹏翔：任务四功能演示视频（本地文件，非外链） -->
+      <section class="spx_s_video">
+        <h3>📹 任务四 · 功能演示</h3>
+        <video src="./mobile-sensor-demo.mp4" controls playsinline webkit-playsinline preload="metadata">
+          您的浏览器不支持 video 标签。
+        </video>
+        <p>演示内容：摇动手机触发抽菜谱、1.5 秒冷却防重复、结果卡片弹出动画。</p>
+      </section>
+    </section>
+
+  </main>
+
+  <!-- 宿鹏翔：页脚 -->
+  <footer class="spx_page_foot">
+    高级网页设计 · 移动端交互实践合集 · 宿鹏翔 24002120405 · 2026-12-11
+  </footer>
+</div>
+
+<script>
+  /* ═══════════════════════════════════════════════════════════════════
+     宿鹏翔：标签页切换（公共部分，统一 spx_tab_ / spx_page_ 前缀）
+     只切换面板的 display，不重建 DOM —— 保证已绑定的触摸事件和日志不失效
+     ═══════════════════════════════════════════════════════════════════ */
+
+  // 宿鹏翔：顶部标签按钮集合 + 整页滚动根容器
+  var spx_tab_btns  = Array.prototype.slice.call(document.querySelectorAll('.spx_tab_btn'));
+  var spx_page_root = document.getElementById('spx_page_root');
+
+  // 宿鹏翔：切换到指定标签（spx_name 取 probe / gesture / zoom / sensor）
+  function spx_tab_show(spx_name) {
+    // 宿鹏翔：同步按钮选中态与无障碍属性
+    spx_tab_btns.forEach(function (spx_btn) {
+      var spx_on = spx_btn.getAttribute('data-spx-tab') === spx_name;
+      spx_btn.classList.toggle('spx_tab_active', spx_on);
+      spx_btn.setAttribute('aria-selected', spx_on ? 'true' : 'false');
+    });
+
+    // 宿鹏翔：同步面板显隐（同一时间只显示一个）
+    spx_tab_btns.forEach(function (spx_btn) {
+      var spx_panel = document.getElementById('spx_section_' + spx_btn.getAttribute('data-spx-tab'));
+      if (!spx_panel) return;
+      spx_panel.classList.toggle('spx_page_active', spx_btn.getAttribute('data-spx-tab') === spx_name);
+    });
+
+    // 宿鹏翔：回到顶部，避免上一个板块的滚动位置把新板块顶出屏幕
+    if (spx_page_root) spx_page_root.scrollTop = 0;
+
+    // 宿鹏翔：图片查看器 / 卡片这两块依赖真实尺寸，显示后再量一次
+    if (spx_name === 'zoom') {
+      requestAnimationFrame(function () { spx_z_init(); });
+    } else if (spx_name === 'gesture') {
+      requestAnimationFrame(function () { spx_g_layout(); });
+    }
+  }
+
+  // 宿鹏翔：给每个标签按钮绑定点击（点自己就切自己）
+  spx_tab_btns.forEach(function (spx_btn) {
+    spx_btn.addEventListener('click', function () {
+      spx_tab_show(spx_btn.getAttribute('data-spx-tab'));
+    });
+  });
+
+  /* ═══════════════════════════════════════════════════════════════════
+     宿鹏翔：任务一 · 触摸事件探针（全部标识符 spx_tp_ 前缀）
+     ═══════════════════════════════════════════════════════════════════ */
+
+  // 宿鹏翔：DOM 引用
+  var spx_tp_box     = document.getElementById('spx_tp_box');
+  var spx_tp_log     = document.getElementById('spx_tp_log');
+  var spx_tp_btnClr  = document.getElementById('spx_tp_btn_clear');
+  var spx_tp_btnCopy = document.getElementById('spx_tp_btn_copy');
+
+  // 宿鹏翔：序号与起始时间（时间戳以此为零点）
+  var spx_tp_seq     = 0;
+  var spx_tp_startAt = Date.now();
+
+  // 宿鹏翔：把事件里的坐标和触摸点数拼成一行附加信息
+  function spx_tp_info(spx_e) {
+    var spx_pt = (spx_e.touches && spx_e.touches[0]) || (spx_e.changedTouches && spx_e.changedTouches[0]);
+    var spx_txt = '';
+    if (spx_pt) {
+      spx_txt += 'x=' + Math.round(spx_pt.clientX) + ' y=' + Math.round(spx_pt.clientY);
+    } else if (spx_e.clientX !== undefined && spx_e.clientX !== null) {
+      spx_txt += 'x=' + Math.round(spx_e.clientX) + ' y=' + Math.round(spx_e.clientY);
+    }
+    if (spx_e.touches) spx_txt += '  touches=' + spx_e.touches.length;
+    if (spx_e.changedTouches) spx_txt += '  changed=' + spx_e.changedTouches.length;
+    if (spx_e.pointerType) spx_txt += '  type=' + spx_e.pointerType;
+    if (spx_e.scale !== undefined) spx_txt += '  scale=' + spx_e.scale.toFixed(2);
+    return spx_txt;
+  }
+
+  // 宿鹏翔：写一条日志（含序号、时间戳、事件名、坐标；类别决定颜色）
+  function spx_tp_logEvt(spx_evtName, spx_cat, spx_extra) {
+    spx_tp_seq++;
+    var spx_dt = String(Date.now() - spx_tp_startAt);
+    while (spx_dt.length < 5) spx_dt = ' ' + spx_dt;
+
+    var spx_cls = '';
+    if (spx_cat === 'pointer') spx_cls = ' spx_tp_ptr';
+    else if (spx_cat === 'mouse') spx_cls = ' spx_tp_mouse';
+    else if (spx_cat === 'ui') spx_cls = ' spx_tp_ui';
+    else if (spx_cat === 'gesture') spx_cls = ' spx_tp_gesture';
+
+    var spx_row = document.createElement('div');
+    spx_row.className = 'spx_tp_row' + spx_cls;
+    spx_row.innerHTML = '<b>#' + spx_tp_seq + ' [' + spx_dt + 'ms]</b> ' + spx_evtName +
+                        (spx_extra ? ' <em>' + spx_extra + '</em>' : '');
+    spx_tp_log.appendChild(spx_row);
+    spx_tp_log.scrollTop = spx_tp_log.scrollHeight;
+  }
+
+  // 宿鹏翔：touchstart —— 手指按下
+  spx_tp_box.addEventListener('touchstart', function (spx_e) {
+    spx_tp_logEvt('touchstart', 'touch', spx_tp_info(spx_e));
+  }, { passive: true });
+
+  // 宿鹏翔：touchmove —— 手指移动（高频，按帧触发）
+  spx_tp_box.addEventListener('touchmove', function (spx_e) {
+    spx_tp_logEvt('touchmove', 'touch', spx_tp_info(spx_e));
+  }, { passive: true });
+
+  // 宿鹏翔：touchend —— 手指抬起
+  spx_tp_box.addEventListener('touchend', function (spx_e) {
+    spx_tp_logEvt('touchend', 'touch', spx_tp_info(spx_e));
+  }, { passive: true });
+
+  // 宿鹏翔：touchcancel —— 触摸被系统中断
+  spx_tp_box.addEventListener('touchcancel', function (spx_e) {
+    spx_tp_logEvt('touchcancel', 'touch', spx_tp_info(spx_e));
+  }, { passive: true });
+
+  // 宿鹏翔：pointerdown —— 统一指针模型按下
+  spx_tp_box.addEventListener('pointerdown', function (spx_e) {
+    spx_tp_logEvt('pointerdown', 'pointer', spx_tp_info(spx_e));
+  });
+
+  // 宿鹏翔：pointermove —— 统一指针模型移动
+  spx_tp_box.addEventListener('pointermove', function (spx_e) {
+    spx_tp_logEvt('pointermove', 'pointer', spx_tp_info(spx_e));
+  });
+
+  // 宿鹏翔：pointerup —— 统一指针模型抬起
+  spx_tp_box.addEventListener('pointerup', function (spx_e) {
+    spx_tp_logEvt('pointerup', 'pointer', spx_tp_info(spx_e));
+  });
+
+  // 宿鹏翔：pointercancel —— 指针被浏览器接管（滚动/缩放等）
+  spx_tp_box.addEventListener('pointercancel', function (spx_e) {
+    spx_tp_logEvt('pointercancel', 'pointer', spx_tp_info(spx_e));
+  });
+
+  // 宿鹏翔：pointerenter —— 指针进入探针区
+  spx_tp_box.addEventListener('pointerenter', function (spx_e) {
+    spx_tp_logEvt('pointerenter', 'pointer', spx_tp_info(spx_e));
+  });
+
+  // 宿鹏翔：pointerleave —— 指针离开探针区
+  spx_tp_box.addEventListener('pointerleave', function (spx_e) {
+    spx_tp_logEvt('pointerleave', 'pointer', spx_tp_info(spx_e));
+  });
+
+  // 宿鹏翔：mousedown —— 桌面鼠标按下
+  spx_tp_box.addEventListener('mousedown', function (spx_e) {
+    spx_tp_logEvt('mousedown', 'mouse', spx_tp_info(spx_e));
+  });
+
+  // 宿鹏翔：mousemove —— 桌面鼠标移动
+  spx_tp_box.addEventListener('mousemove', function (spx_e) {
+    spx_tp_logEvt('mousemove', 'mouse', spx_tp_info(spx_e));
+  });
+
+  // 宿鹏翔：mouseup —— 桌面鼠标抬起
+  spx_tp_box.addEventListener('mouseup', function (spx_e) {
+    spx_tp_logEvt('mouseup', 'mouse', spx_tp_info(spx_e));
+  });
+
+  // 宿鹏翔：mouseenter —— 鼠标进入探针区
+  spx_tp_box.addEventListener('mouseenter', function (spx_e) {
+    spx_tp_logEvt('mouseenter', 'mouse', spx_tp_info(spx_e));
+  });
+
+  // 宿鹏翔：mouseleave —— 鼠标离开探针区
+  spx_tp_box.addEventListener('mouseleave', function (spx_e) {
+    spx_tp_logEvt('mouseleave', 'mouse', spx_tp_info(spx_e));
+  });
+
+  // 宿鹏翔：click —— 点击（touchend 之后约 300ms 才来）
+  spx_tp_box.addEventListener('click', function (spx_e) {
+    spx_tp_logEvt('click', 'mouse', spx_tp_info(spx_e));
+  });
+
+  // 宿鹏翔：dblclick —— 双击
+  spx_tp_box.addEventListener('dblclick', function (spx_e) {
+    spx_tp_logEvt('dblclick', 'mouse', spx_tp_info(spx_e));
+  });
+
+  // 宿鹏翔：contextmenu —— 长按弹出的右键菜单
+  spx_tp_box.addEventListener('contextmenu', function (spx_e) {
+    spx_tp_logEvt('contextmenu（长按菜单）', 'mouse', spx_tp_info(spx_e));
+  });
+
+  // 宿鹏翔：gesturestart —— iOS Safari 双指手势开始
+  spx_tp_box.addEventListener('gesturestart', function (spx_e) {
+    spx_tp_logEvt('gesturestart', 'gesture', spx_tp_info(spx_e));
+  });
+
+  // 宿鹏翔：gesturechange —— iOS Safari 双指手势变化
+  spx_tp_box.addEventListener('gesturechange', function (spx_e) {
+    spx_tp_logEvt('gesturechange', 'gesture', spx_tp_info(spx_e));
+  });
+
+  // 宿鹏翔：gestureend —— iOS Safari 双指手势结束
+  spx_tp_box.addEventListener('gestureend', function (spx_e) {
+    spx_tp_logEvt('gestureend', 'gesture', spx_tp_info(spx_e));
+  });
+
+  // 宿鹏翔：清空日志并重置序号
+  function spx_tp_clear() {
+    spx_tp_log.innerHTML = '<div class="spx_tp_row spx_tp_ui">● 已清空，重新开始…</div>';
+    spx_tp_seq = 0;
+    spx_tp_startAt = Date.now();
+  }
+  spx_tp_btnClr.addEventListener('click', spx_tp_clear);
+
+  // 宿鹏翔：复制失败时的兜底方案（file:// 下 clipboard API 不可用）
+  function spx_tp_copyFallback(spx_text) {
+    var spx_ta = document.createElement('textarea');
+    spx_ta.value = spx_text;
+    spx_ta.style.position = 'fixed';
+    spx_ta.style.left = '-9999px';
+    document.body.appendChild(spx_ta);
+    spx_ta.select();
+    var spx_ok = false;
+    try { spx_ok = document.execCommand('copy'); } catch (spx_err) { spx_ok = false; }
+    document.body.removeChild(spx_ta);
+    if (spx_ok) spx_tp_logEvt('✅ 日志已复制到剪贴板', 'ui');
+    else spx_tp_logEvt('❌ 复制失败，请长按日志手动选取', 'ui');
+  }
+
+  // 宿鹏翔：把日志纯文本写入剪贴板
+  function spx_tp_copy() {
+    var spx_text = spx_tp_log.innerText.replace(/\s+$/, '');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(spx_text).then(function () {
+        spx_tp_logEvt('✅ 日志已复制到剪贴板', 'ui');
+      }, function () {
+        spx_tp_copyFallback(spx_text);
+      });
+    } else {
+      spx_tp_copyFallback(spx_text);
+    }
+  }
+  spx_tp_btnCopy.addEventListener('click', spx_tp_copy);
+
+  /* ═══════════════════════════════════════════════════════════════════
+     宿鹏翔：任务二 · 中华美食卡片（全部标识符 spx_g_ 前缀）
+     touchstart/touchend 用 changedTouches[0].clientX 算位移，阈值 40px，300ms 冷却
+     ═══════════════════════════════════════════════════════════════════ */
+
+  // 宿鹏翔：DOM 引用
+  var spx_g_stage   = document.getElementById('spx_g_stage');
+  var spx_g_track   = document.getElementById('spx_g_track');
+  var spx_g_current = document.getElementById('spx_g_current');
+  var spx_g_total   = document.getElementById('spx_g_total');
+  var spx_g_toast   = document.getElementById('spx_g_toast');
+
+  // 宿鹏翔：状态变量
+  var spx_g_index     = 0;    // 当前卡片下标（0 ~ 3）
+  var spx_g_count     = 4;    // 卡片总数
+  var spx_g_cardW     = 320;  // 单卡宽度（显示后按舞台实际宽度校准）
+  var spx_g_threshold = 40;   // 切换阈值 40px
+  var spx_g_startX    = 0;    // 起点横坐标
+  var spx_g_lastMove  = 0;    // 上次成功切换的时间戳（300ms 冷却）
+  var spx_g_toastTimer = null;
+
+  // 宿鹏翔：初始化页码总数
+  spx_g_total.textContent = spx_g_count;
+  spx_g_current.textContent = spx_g_index + 1;
+
+  // 宿鹏翔：平移到指定卡片（依赖 0.3s 的 CSS 过渡）
+  function spx_g_jump(spx_i) {
+    spx_g_index = spx_i;
+    spx_g_track.style.transform = 'translateX(' + (-spx_g_index * spx_g_cardW) + 'px)';
+    spx_g_current.textContent = spx_g_index + 1;
+  }
+
+  // 宿鹏翔：按舞台实际宽度重新校准卡片宽度并重排（面板显示后调用）
+  function spx_g_layout() {
+    var spx_w = spx_g_stage.clientWidth;
+    if (spx_w > 0) spx_g_cardW = spx_w;
+    spx_g_jump(spx_g_index);
+  }
+
+  // 宿鹏翔：边界 Toast 提示（1.2s 后自动消失）
+  function spx_g_toastShow(spx_text) {
+    spx_g_toast.textContent = spx_text;
+    spx_g_toast.classList.add('spx_g_show');
+    if (spx_g_toastTimer) clearTimeout(spx_g_toastTimer);
+    spx_g_toastTimer = setTimeout(function () {
+      spx_g_toast.classList.remove('spx_g_show');
+    }, 1200);
+  }
+
+  // 宿鹏翔：touchstart —— 记录起点横坐标
+  spx_g_stage.addEventListener('touchstart', function (spx_e) {
+    spx_g_startX = spx_e.changedTouches[0].clientX;
+  }, { passive: true });
+
+  // 宿鹏翔：touchend —— 算位移、判方向、冷却窗口内忽略
+  spx_g_stage.addEventListener('touchend', function (spx_e) {
+    // 宿鹏翔：300ms 冷却窗口，防止一次连滑跳过两张
+    if (Date.now() - spx_g_lastMove < 300) return;
+
+    var spx_dx = spx_e.changedTouches[0].clientX - spx_g_startX;  // 负数左滑，正数右滑
+    // 宿鹏翔：位移不足阈值视为误触
+    if (Math.abs(spx_dx) <= spx_g_threshold) return;
+
+    if (spx_dx < 0) {
+      // 宿鹏翔：左滑 → 下一张
+      if (spx_g_index >= spx_g_count - 1) {
+        spx_g_toastShow('已经是最后一张啦 🐾');
+      } else {
+        spx_g_jump(spx_g_index + 1);
+        spx_g_lastMove = Date.now();
+      }
+    } else {
+      // 宿鹏翔：右滑 → 上一张
+      if (spx_g_index <= 0) {
+        spx_g_toastShow('已经是第一张啦 🐾');
+      } else {
+        spx_g_jump(spx_g_index - 1);
+        spx_g_lastMove = Date.now();
+      }
+    }
+  }, { passive: true });
+
+  /* ═══════════════════════════════════════════════════════════════════
+     宿鹏翔：任务三 · 图片查看器（全部标识符 spx_z_ 前缀）
+     核心：锚点坐标保持法 —— ix=(cx-tx0)/s0 → tx1=cx-ix*s1，缩放不跳
+     ═══════════════════════════════════════════════════════════════════ */
+
+  // 宿鹏翔：DOM 引用
+  var spx_z_viewer = document.getElementById('spx_z_viewer');
+  var spx_z_img    = document.getElementById('spx_z_img');
+  var spx_z_badge  = document.getElementById('spx_z_badge');
+
+  // 宿鹏翔：运行时状态
+  var spx_z_stageW   = 0, spx_z_stageH = 0;   // 容器实际宽高（显示后才量得到）
+  var spx_z_imgW     = 0, spx_z_imgH   = 0;   // 图片原始宽高
+  var spx_z_fitScale = 1;                     // 1x 基准：等比放满容器
+  var spx_z_scale    = 1;                     // 当前实际 scale
+  var spx_z_tx       = 0, spx_z_ty     = 0;   // 当前平移
+  var spx_z_ready    = false;                 // 是否已完成一次适配计算
+  var spx_z_maxFactor = 4;                    // 最大 4x（相对 fitScale）
+  var spx_z_mode     = null;                  // 'pinch' / 'pan' / null
+
+  // 宿鹏翔：双指缩放起始状态（锚点在图片坐标系下）
+  var spx_z_pinDist = 0, spx_z_pinScale = 1, spx_z_anchorX = 0, spx_z_anchorY = 0;
+
+  // 宿鹏翔：单指拖动起始状态
+  var spx_z_panX = 0, spx_z_panY = 0, spx_z_panTx = 0, spx_z_panTy = 0;
+
+  // 宿鹏翔：双击判定（间隔 < 300ms 且位移 < 20px）
+  var spx_z_lastTapTime = 0, spx_z_lastTapX = 0, spx_z_lastTapY = 0;
+
+  // 宿鹏翔：更新 transform 并同步倍率角标（1.0x~4.0x）
+  function spx_z_apply() {
+    spx_z_img.style.transform =
+      'translate(' + spx_z_tx + 'px, ' + spx_z_ty + 'px) scale(' + spx_z_scale + ')';
+    spx_z_badge.textContent = (spx_z_scale / spx_z_fitScale).toFixed(1) + 'x';
+  }
+
+  // 宿鹏翔：边界夹紧 —— 图片大于容器时不露边，小于容器时强制居中
+  function spx_z_clamp() {
+    var spx_renderW = spx_z_imgW * spx_z_scale;
+    var spx_renderH = spx_z_imgH * spx_z_scale;
+    var spx_centerTx = (spx_z_stageW - spx_renderW) / 2;
+    var spx_centerTy = (spx_z_stageH - spx_renderH) / 2;
+    var spx_exX = Math.max(0, spx_renderW - spx_z_stageW);
+    var spx_exY = Math.max(0, spx_renderH - spx_z_stageH);
+    spx_z_tx = Math.max(spx_centerTx - spx_exX / 2, Math.min(spx_centerTx + spx_exX / 2, spx_z_tx));
+    spx_z_ty = Math.max(spx_centerTy - spx_exY / 2, Math.min(spx_centerTy + spx_exY / 2, spx_z_ty));
+  }
+
+  // 宿鹏翔：回到 1x 并居中（fitScale 等比适配）
+  function spx_z_center() {
+    spx_z_scale = spx_z_fitScale;
+    spx_z_tx = (spx_z_stageW - spx_z_imgW * spx_z_scale) / 2;
+    spx_z_ty = (spx_z_stageH - spx_z_imgH * spx_z_scale) / 2;
+    spx_z_apply();
+  }
+
+  // 宿鹏翔：量容器尺寸 → 计算 fitScale → 居中（面板隐藏时直接跳过）
+  function spx_z_init() {
+    var spx_rect = spx_z_viewer.getBoundingClientRect();
+    if (spx_rect.width < 20 || spx_rect.height < 20) return;   // 面板隐藏，量不到尺寸
+    spx_z_stageW = spx_rect.width;
+    spx_z_stageH = spx_rect.height;
+
+    spx_z_imgW = spx_z_img.naturalWidth || spx_z_img.width;
+    spx_z_imgH = spx_z_img.naturalHeight || spx_z_img.height;
+    if (!spx_z_imgW || !spx_z_imgH) return;                    // 图片还没加载完
+
+    // 宿鹏翔：fitScale = min(容器宽/图宽, 容器高/图高)，让图片 1x 时完整可见
+    spx_z_fitScale = Math.min(spx_z_stageW / spx_z_imgW, spx_z_stageH / spx_z_imgH);
+    spx_z_ready = true;
+    spx_z_center();
+  }
+
+  // 宿鹏翔：touchstart —— 双指进 pinch、放大后单指进 pan
+  spx_z_viewer.addEventListener('touchstart', function (spx_e) {
+    spx_z_viewer.classList.add('spx_z_interacting');   // 触摸期间去掉过渡，保证跟手
+    if (!spx_z_ready) return;
+
+    if (spx_e.touches.length === 2) {
+      spx_z_mode = 'pinch';
+      var spx_rect = spx_z_viewer.getBoundingClientRect();
+      var spx_t0 = spx_e.touches[0], spx_t1 = spx_e.touches[1];
+      spx_z_pinDist = Math.hypot(spx_t1.clientX - spx_t0.clientX, spx_t1.clientY - spx_t0.clientY) || 1;
+      spx_z_pinScale = spx_z_scale;
+      // 宿鹏翔：两指中点（容器坐标系）
+      var spx_cx = (spx_t0.clientX + spx_t1.clientX) / 2 - spx_rect.left;
+      var spx_cy = (spx_t0.clientY + spx_t1.clientY) / 2 - spx_rect.top;
+      // 宿鹏翔：锚点保持算法第 ①②步：把屏幕锚点换算到图片坐标系
+      spx_z_anchorX = (spx_cx - spx_z_tx) / spx_z_scale;
+      spx_z_anchorY = (spx_cy - spx_z_ty) / spx_z_scale;
+    } else if (spx_e.touches.length === 1 && spx_z_scale > spx_z_fitScale * 1.02) {
+      spx_z_mode = 'pan';
+      var spx_r2 = spx_z_viewer.getBoundingClientRect();
+      spx_z_panX = spx_e.touches[0].clientX - spx_r2.left;
+      spx_z_panY = spx_e.touches[0].clientY - spx_r2.top;
+      spx_z_panTx = spx_z_tx;
+      spx_z_panTy = spx_z_ty;
+    }
+    // 宿鹏翔：1x 时单指不做处理，交给 touchend 判双击
+  }, { passive: true });
+
+  // 宿鹏翔：touchmove —— 双指缩放（clamp 1x~4x）与单指拖动（实时夹紧）
+  spx_z_viewer.addEventListener('touchmove', function (spx_e) {
+    if (!spx_z_ready) return;
+
+    if (spx_z_mode === 'pinch' && spx_e.touches.length === 2) {
+      var spx_rect = spx_z_viewer.getBoundingClientRect();
+      var spx_t0 = spx_e.touches[0], spx_t1 = spx_e.touches[1];
+      var spx_dNow = Math.hypot(spx_t1.clientX - spx_t0.clientX, spx_t1.clientY - spx_t0.clientY);
+      // 宿鹏翔：新 scale = 起始 scale × 距离比，并 clamp 到 [1x, 4x]
+      var spx_s1 = spx_z_pinScale * (spx_dNow / spx_z_pinDist);
+      spx_s1 = Math.max(spx_z_fitScale, Math.min(spx_z_fitScale * spx_z_maxFactor, spx_s1));
+
+      var spx_cx = (spx_t0.clientX + spx_t1.clientX) / 2 - spx_rect.left;
+      var spx_cy = (spx_t0.clientY + spx_t1.clientY) / 2 - spx_rect.top;
+      // 宿鹏翔：锚点保持算法第 ③步：tx1 = cx - ix * s1，手指下的像素原地放大
+      spx_z_scale = spx_s1;
+      spx_z_tx = spx_cx - spx_z_anchorX * spx_s1;
+      spx_z_ty = spx_cy - spx_z_anchorY * spx_s1;
+      spx_z_clamp();
+      spx_z_apply();
+    } else if (spx_z_mode === 'pan' && spx_e.touches.length === 1) {
+      var spx_rect2 = spx_z_viewer.getBoundingClientRect();
+      var spx_nowX = spx_e.touches[0].clientX - spx_rect2.left;
+      var spx_nowY = spx_e.touches[0].clientY - spx_rect2.top;
+      spx_z_tx = spx_z_panTx + (spx_nowX - spx_z_panX);
+      spx_z_ty = spx_z_panTy + (spx_nowY - spx_z_panY);
+      spx_z_clamp();
+      spx_z_apply();
+    }
+  }, { passive: true });
+
+  // 宿鹏翔：touchend —— 收尾、缩回 1x 自动居中、双击 1x⇄2x
+  spx_z_viewer.addEventListener('touchend', function (spx_e) {
+    var spx_wasPinch = (spx_z_mode === 'pinch');
+    spx_z_viewer.classList.remove('spx_z_interacting');
+    spx_z_mode = null;
+    if (!spx_z_ready) return;
+
+    // 宿鹏翔：松手后做边界夹紧；接近 1x 就直接归位居中
+    if (spx_z_scale <= spx_z_fitScale * 1.02) {
+      spx_z_center();
+    } else {
+      spx_z_clamp();
+      spx_z_apply();
+    }
+
+    // 宿鹏翔：双指结束、还有手指没抬起、多指同时抬起，都不算单击 tap
+    if (spx_wasPinch || spx_e.touches.length > 0 || spx_e.changedTouches.length !== 1) {
+      spx_z_lastTapTime = 0;
+      return;
+    }
+
+    var spx_rect = spx_z_viewer.getBoundingClientRect();
+    var spx_now = Date.now();
+    var spx_x = spx_e.changedTouches[0].clientX - spx_rect.left;
+    var spx_y = spx_e.changedTouches[0].clientY - spx_rect.top;
+
+    // 宿鹏翔：间隔 < 300ms 且位移 < 20px 判为双击
+    if (spx_now - spx_z_lastTapTime < 300 &&
+        Math.abs(spx_x - spx_z_lastTapX) < 20 &&
+        Math.abs(spx_y - spx_z_lastTapY) < 20) {
+      if (spx_z_scale > spx_z_fitScale * 1.02) {
+        // 宿鹏翔：已放大 → 缩回 1x 并居中
+        spx_z_center();
+      } else {
+        // 宿鹏翔：以双击点为锚放大到 2x（ix=(dx-0)/1 → tx=dx-ix*2）
+        var spx_ix = (spx_x - spx_z_tx) / spx_z_scale;
+        var spx_iy = (spx_y - spx_z_ty) / spx_z_scale;
+        spx_z_scale = Math.min(spx_z_fitScale * 2, spx_z_fitScale * spx_z_maxFactor);
+        spx_z_tx = spx_x - spx_ix * spx_z_scale;
+        spx_z_ty = spx_y - spx_iy * spx_z_scale;
+        spx_z_clamp();
+        spx_z_apply();
+      }
+      spx_z_lastTapTime = 0;
+      return;
+    }
+
+    spx_z_lastTapTime = spx_now;
+    spx_z_lastTapX = spx_x;
+    spx_z_lastTapY = spx_y;
+  });
+
+  // 宿鹏翔：图片加载完成后做 1x 适配并居中
+  spx_z_img.addEventListener('load', function () {
+    spx_z_init();
+  });
+
+  // 宿鹏翔：图片已在缓存里时 load 不再触发，手动补一次
+  if (spx_z_img.complete) {
+    spx_z_init();
+  }
+
+  /* ═══════════════════════════════════════════════════════════════════
+     宿鹏翔：任务四 · 摇一摇抽菜谱（全部标识符 spx_s_ 前缀）
+     ═══════════════════════════════════════════════════════════════════ */
+
+  // 宿鹏翔：菜谱数据（6 道菜，随机抽取）
+  var spx_s_dishes = [
+    { tag: '川菜', name: '宫保鸡丁', region: '四川 · 成都', desc: '鸡丁滑嫩弹牙，花生酥脆喷香，甜辣鲜香交叠。' },
+    { tag: '京菜', name: '北京烤鸭', region: '北京', desc: '果木炭火挂炉，皮脆肉嫩，蘸甜面酱配薄饼。' },
+    { tag: '浙菜', name: '东坡肉',   region: '浙江 · 杭州', desc: '慢炖四小时，冰糖上色，肥而不腻，入口即化。' },
+    { tag: '鲁菜', name: '糖醋排骨', region: '山东 · 济南', desc: '外酥里嫩，酸甜开胃，金黄油亮裹满酱汁。' },
+    { tag: '粤菜', name: '白切鸡',   region: '广东 · 广州', desc: '皮爽肉嫩，原汁原味，蘸姜葱酱一绝。' },
+    { tag: '湘菜', name: '剁椒鱼头', region: '湖南 · 长沙', desc: '剁椒红亮，鱼肉鲜嫩，香辣开胃。' }
+  ];
+
+  // 宿鹏翔：DOM 引用
+  var spx_s_icon   = document.getElementById('spx_s_icon');
+  var spx_s_result = document.getElementById('spx_s_result');
+  var spx_s_btn    = document.getElementById('spx_s_btn_draw');
+  var spx_s_status = document.getElementById('spx_s_status');
+
+  // 宿鹏翔：阈值与冷却
+  var spx_s_threshold = 18;     // 三轴增量绝对值之和的阈值
+  var spx_s_cooldown  = 1500;   // 1.5s 冷却
+  var spx_s_lastTrigger = 0;    // 上次触发时间戳
+  var spx_s_lastX = 0, spx_s_lastY = 0, spx_s_lastZ = 0;
+  var spx_s_bound = false;      // 是否已绑定 devicemotion
+  var spx_s_gotEvent = false;   // 是否真的收到过 devicemotion
+
+  // 宿鹏翔：更新状态提示（spx_isBad 为真时加黑底提示样式）
+  function spx_s_showStatus(spx_text, spx_isBad) {
+    spx_s_status.textContent = spx_text;
+    spx_s_status.classList.toggle('spx_s_bad', !!spx_isBad);
+  }
+
+  // 宿鹏翔：抽一道菜并播放图标抖动 + 卡片弹性弹出
+  function spx_s_drawDish() {
+    spx_s_icon.classList.add('spx_s_shaking');
+    setTimeout(function () { spx_s_icon.classList.remove('spx_s_shaking'); }, 780);
+
+    var spx_dish = spx_s_dishes[Math.floor(Math.random() * spx_s_dishes.length)];
+
+    // 宿鹏翔：先移除 show 并强制回流，再加回来，保证每次都能重播弹出动画
+    spx_s_result.classList.remove('spx_s_show');
+    spx_s_result.innerHTML =
+      '<span class="spx_s_tag">' + spx_dish.tag + '</span>' +
+      '<div class="spx_s_name">' + spx_dish.name + '</div>' +
+      '<div class="spx_s_region">★ ' + spx_dish.region + '</div>' +
+      '<div class="spx_s_desc">' + spx_dish.desc + '</div>';
+    void spx_s_result.offsetWidth;
+    spx_s_result.classList.add('spx_s_show');
+  }
+
+  // 宿鹏翔：摇动判定 —— 三轴增量绝对值求和超过阈值且不在冷却期才触发
+  function spx_s_checkShake(spx_x, spx_y, spx_z) {
+    if (Date.now() - spx_s_lastTrigger < spx_s_cooldown) {
+      spx_s_lastX = spx_x; spx_s_lastY = spx_y; spx_s_lastZ = spx_z;
+      return;
+    }
+    var spx_mag = Math.abs(spx_x - spx_s_lastX) +
+                  Math.abs(spx_y - spx_s_lastY) +
+                  Math.abs(spx_z - spx_s_lastZ);
+    spx_s_lastX = spx_x; spx_s_lastY = spx_y; spx_s_lastZ = spx_z;
+
+    if (spx_mag > spx_s_threshold) {
+      spx_s_lastTrigger = Date.now();
+      spx_s_drawDish();
+    }
+  }
+
+  // 宿鹏翔：devicemotion 回调 —— 取 accelerationIncludingGravity 三轴数据
+  function spx_s_onMotion(spx_e) {
+    spx_s_gotEvent = true;
+    var spx_a = spx_e.accelerationIncludingGravity;
+    // 宿鹏翔：低端机可能三轴恒为 null，直接判为不支持并解绑
+    if (!spx_a || spx_a.x === null || spx_a.y === null || spx_a.z === null) {
+      spx_s_showStatus('当前设备不支持，请用手机打开', true);
+      window.removeEventListener('devicemotion', spx_s_onMotion);
+      spx_s_bound = false;
+      return;
+    }
+    spx_s_checkShake(spx_a.x, spx_a.y, spx_a.z);
+  }
+
+  // 宿鹏翔：绑定 devicemotion，并做“收不到事件”的兜底判定
+  function spx_s_bind() {
+    if (spx_s_bound) return;
+    window.addEventListener('devicemotion', spx_s_onMotion);
+    spx_s_bound = true;
+    setTimeout(function () {
+      // 宿鹏翔：桌面浏览器这 1.5s 内一条事件都收不到 → 提示不支持
+      if (!spx_s_gotEvent) spx_s_showStatus('当前设备不支持，请用手机打开', true);
+    }, 1500);
+  }
+
+  // 宿鹏翔：启动传感器监听（iOS 的 requestPermission 必须在用户交互后才能调）
+  function spx_s_startMotion() {
+    if (typeof window.DeviceMotionEvent === 'undefined') {
+      spx_s_showStatus('当前设备不支持，请用手机打开', true);
+      return;
+    }
+    // 宿鹏翔：非安全上下文（HTTP）时浏览器会拦截运动传感器
+    if (!window.isSecureContext) {
+      spx_s_showStatus('当前设备不支持，请用手机打开（当前非 HTTPS，传感器会被拦截）', true);
+    }
+    // 宿鹏翔：iOS 13+ 需要授权
+    if (typeof window.DeviceMotionEvent.requestPermission === 'function') {
+      window.DeviceMotionEvent.requestPermission().then(function (spx_permission) {
+        if (spx_permission === 'granted') {
+          spx_s_bind();
+          spx_s_showStatus('✅ 传感器已就绪，晃一晃手机吧', false);
+        } else {
+          spx_s_showStatus('当前设备不支持，请用手机打开（未授权运动传感器）', true);
+        }
+      }).catch(function () {
+        spx_s_showStatus('请在页面上点一下再摇（iOS 需要用户手势才能授权）', true);
+      });
+      return;
+    }
+    // 宿鹏翔：Android / 桌面等无需授权，直接监听
+    spx_s_bind();
+    if (window.isSecureContext) spx_s_showStatus('✅ 传感器已就绪，晃一晃手机吧', false);
+  }
+
+  // 宿鹏翔：页面首次手势 —— iOS 只有用户交互后才能弹权限框
+  function spx_s_firstGesture() {
+    document.removeEventListener('touchend', spx_s_firstGesture);
+    document.removeEventListener('click', spx_s_firstGesture);
+    if (typeof window.DeviceMotionEvent !== 'undefined' &&
+        typeof window.DeviceMotionEvent.requestPermission === 'function') {
+      spx_s_startMotion();
+    }
+  }
+
+  // 宿鹏翔：降级按钮 —— 任何设备都能抽一次（始终可用）
+  spx_s_btn.addEventListener('click', function () {
+    spx_s_lastTrigger = Date.now();
+    spx_s_drawDish();
+  });
+
+  // 宿鹏翔：页面加载即尝试启动（无需授权的设备直接可用）
+  if (typeof window.DeviceMotionEvent === 'undefined') {
+    spx_s_showStatus('当前设备不支持，请用手机打开', true);
+  } else if (typeof window.DeviceMotionEvent.requestPermission === 'function') {
+    // 宿鹏翔：iOS 需要先点一下页面才能授权，先给提示
+    spx_s_showStatus('iOS 请先点一下页面，再摇一摇', true);
+  } else {
+    spx_s_startMotion();
+  }
+  document.addEventListener('touchend', spx_s_firstGesture, { passive: true });
+  document.addEventListener('click', spx_s_firstGesture);
+
+  /* ═══════════════════════════════════════════════════════════════════
+     宿鹏翔：页面初始化 —— 尺寸相关的板块在加载时先量一次
+     ═══════════════════════════════════════════════════════════════════ */
+  spx_g_layout();
+  spx_z_init();
+  spx_tab_show('probe');
+
+  // 宿鹏翔：窗口尺寸变化时重新适配（旋转屏幕 / 桌面缩放窗口）
+  window.addEventListener('resize', function () {
+    spx_g_layout();
+    spx_z_init();
+  });
+</script>
+</body>
+</html>

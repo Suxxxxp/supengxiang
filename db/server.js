@@ -19,6 +19,9 @@ app.use((req, res, next) => {
 const dbPath = path.join(__dirname, 'db.json');
 const db = JSON.parse(fs.readFileSync(dbPath, 'utf-8'));
 
+// 宿鹏翔：把 img 目录作为静态资源托管，规避外部图床防盗链
+app.use('/img', express.static(path.join(__dirname, 'img')));
+
 // 宿鹏翔：GET /api/poems 返回全部诗词
 app.get('/api/poems', (req, res) => {
   res.json(db.poems);
